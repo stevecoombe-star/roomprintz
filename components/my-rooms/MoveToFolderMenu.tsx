@@ -22,7 +22,7 @@ export function MoveToFolderMenu({
         onClick={() => void onMove(null)}
         disabled={isSaving}
         className={
-          "flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-xs transition " +
+          "type-supporting flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition " +
           (currentFolderId === null
             ? "bg-tool text-tool-ink underline decoration-2 underline-offset-[3px]"
             : "text-ink-secondary hover:bg-quiet-hover")
@@ -33,7 +33,7 @@ export function MoveToFolderMenu({
       </button>
 
       {folders.length === 0 ? (
-        <div className="px-2 py-1 text-[11px] text-ink-secondary">No folders yet.</div>
+        <div className="type-supporting px-2 py-1 text-ink-secondary">No folders yet.</div>
       ) : (
         folders.map((folder) => (
           <button
@@ -42,7 +42,7 @@ export function MoveToFolderMenu({
             onClick={() => void onMove(folder.id)}
             disabled={isSaving}
             className={
-              "flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-xs transition " +
+              "type-supporting flex w-full items-center justify-between rounded-md px-2 py-1 text-left transition " +
               (currentFolderId === folder.id
                 ? "bg-tool text-tool-ink underline decoration-2 underline-offset-[3px]"
                 : "text-ink-secondary hover:bg-quiet-hover")

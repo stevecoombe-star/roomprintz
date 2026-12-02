@@ -243,7 +243,7 @@ function findRoleRule(root: Root, name: string): string {
   return found;
 }
 
-test("the operational font module is local and activated on landing and login", () => {
+test("the operational font module is local and activated on landing, login, and my rooms", () => {
   assert.match(fonts, /next\/font\/local/);
   assert.doesNotMatch(fonts, /next\/font\/google|InterVariable|Lato-|inter-variable|lato-regular/);
   assert.match(fonts, /Quicksand-Medium\.woff2/);
@@ -269,7 +269,10 @@ test("the operational font module is local and activated on landing and login", 
       }
     }
   }
-  assert.deepEqual([...activated].sort(), ["app/login/LoginInner.tsx", "app/page.tsx"]);
+  assert.deepEqual(
+    [...activated].sort(),
+    ["app/login/LoginInner.tsx", "app/page.tsx", "components/my-rooms/MyRoomsPage.tsx"],
+  );
   const landing = readFileSync("app/page.tsx", "utf8");
   assert.match(landing, /vibodeTypographyVariables/);
   assert.match(landing, /max-md:h-14 md:h-16 w-auto text-ink-secondary/);
@@ -295,13 +298,19 @@ test("the operational font module is local and activated on landing and login", 
   for (const untouched of [
     "app/login/page.tsx",
     "app/my-rooms/page.tsx",
-    "components/my-rooms/MyRoomsHeader.tsx",
     "app/editor/page.tsx",
     "app/layout.tsx",
+    "app/my-furniture/page.tsx",
+    "app/partner/page.tsx",
+    "app/admin/page.tsx",
   ]) {
     const source = readFileSync(untouched, "utf8");
     assert.doesNotMatch(source, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|type-hero|type-button/);
   }
+  const header = readFileSync("components/my-rooms/MyRoomsHeader.tsx", "utf8");
+  assert.doesNotMatch(header, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|type-hero|tracking-tight|text-2xl/);
+  assert.match(header, /type-page-heading/);
+  assert.match(header, /className="type-button"/);
 
   const approved = [
     ["brand/fonts/quicksand/Quicksand-Medium.woff2", "678e86bb1936ba2fc522204f574b9f7e694efabcc044183369ca62cad03f8591"],
@@ -352,4 +361,210 @@ test("the operational font module is local and activated on landing and login", 
   assert.match(lab, /type-hero/);
   assert.match(lab, /type-figures-tabular/);
   assert.doesNotMatch(lab, /next\/font\/local|lib\/typography\/fonts/);
+});
+
+type StyleRule = {
+  classes: string[];
+  property: string;
+  value: string;
+  layer: string | null;
+  important: boolean;
+  order: number;
+};
+
+function styleRules(root: Root, properties: ReadonlySet<string>): { rules: StyleRule[]; layers: string[] } {
+  const layers: string[] = [];
+  root.walkAtRules("layer", (atRule: AtRule) => {
+    for (const name of atRule.params.split(",").map((item) => item.trim()).filter(Boolean)) {
+      if (!layers.includes(name)) layers.push(name);
+    }
+  });
+
+  const rules: StyleRule[] = [];
+  let order = 0;
+  root.walkRules((rule) => {
+    const declarations = rule.nodes.filter(
+      (node) => node.type === "decl" && properties.has(node.prop),
+    );
+    if (declarations.length === 0) return;
+    for (const selector of splitSelectors(rule.selector)) {
+      const classes = selectorClasses(selector);
+      if (!classes) continue;
+      for (const declaration of declarations) {
+        if (declaration.type !== "decl") continue;
+        rules.push({
+          classes,
+          property: declaration.prop,
+          value: declaration.value,
+          layer: layerName(rule),
+          important: declaration.important === true,
+          order,
+        });
+        order += 1;
+      }
+    }
+  });
+  return { rules, layers };
+}
+
+function resolvedStyle(rules: StyleRule[], layers: string[], classNames: string, property: string): string | null {
+  const present = new Set(classNames.split(/\s+/).filter(Boolean));
+  const matches = rules.filter(
+    (rule) => rule.property === property && rule.classes.every((name) => present.has(name)),
+  );
+  if (matches.length === 0) return null;
+  const winner = matches.reduce((best, candidate) => {
+    const bestLayer = best.layer === null ? layers.length : layers.indexOf(best.layer);
+    const candidateLayer = candidate.layer === null ? layers.length : layers.indexOf(candidate.layer);
+    if (candidateLayer !== bestLayer) return candidateLayer > bestLayer ? candidate : best;
+    if (candidate.important !== best.important) return candidate.important ? candidate : best;
+    if (candidate.classes.length !== best.classes.length) {
+      return candidate.classes.length > best.classes.length ? candidate : best;
+    }
+    return candidate.order > best.order ? candidate : best;
+  });
+  return winner.value;
+}
+
+test("My Rooms adopts approved typography roles without leaving its route", async () => {
+  const page = readFileSync("components/my-rooms/MyRoomsPage.tsx", "utf8");
+  const header = readFileSync("components/my-rooms/MyRoomsHeader.tsx", "utf8");
+  const sidebar = readFileSync("components/my-rooms/MyRoomsSidebar.tsx", "utf8");
+  const contextBar = readFileSync("components/my-rooms/MyRoomsContextBar.tsx", "utf8");
+  const grid = readFileSync("components/my-rooms/MyRoomsGrid.tsx", "utf8");
+  const card = readFileSync("components/my-rooms/RoomCard.tsx", "utf8");
+  const moveMenu = readFileSync("components/my-rooms/MoveToFolderMenu.tsx", "utf8");
+  const createDialog = readFileSync("components/my-rooms/CreateFolderDialog.tsx", "utf8");
+  const surface = readFileSync("components/my-rooms/surface.ts", "utf8");
+  const layoutFile = readFileSync("components/my-rooms/MyRoomsLayout.tsx", "utf8");
+
+  assert.equal(page.match(/<MyRoomsTypographyBoundary>/g)?.length, 3);
+  assert.equal(page.match(/<\/MyRoomsTypographyBoundary>/g)?.length, 3);
+  assert.equal(page.match(/className=\{vibodeTypographyVariables\}/g)?.length, 1);
+  const signedIn = page.slice(page.lastIndexOf("<MyRoomsTypographyBoundary>"));
+  assert.match(signedIn, /<CreateFolderDialog/);
+  assert.match(signedIn, /rename-room-title/);
+  assert.match(signedIn, /rename-folder-title/);
+  assert.match(signedIn, /delete-room-title/);
+  assert.match(signedIn, /delete-folder-title/);
+  assert.match(signedIn, /type-supporting flex-1/);
+  assert.match(signedIn, /<\/MyRoomsTypographyBoundary>/);
+  assert.match(page, /type-body text-ink-secondary">Checking your session/);
+  assert.match(page, /type-page-heading text-ink">My Rooms/);
+  assert.match(page, /type-body mt-2/);
+  assert.match(page, /type-dialog-heading/);
+  assert.match(page, /type-input-label/);
+  assert.match(page, /type-input mt-1/);
+  assert.match(page, /type-button-compact/);
+  assert.match(page, /\$\{myRoomsFieldClass\} type-input/);
+  assert.doesNotMatch(page, /tracking-tight|text-2xl|text-sm |text-xs |leading-relaxed|VibodeWordmark/);
+
+  assert.match(header, /type-page-heading/);
+  assert.match(header, /type-supporting/);
+  assert.match(header, /type-input/);
+  assert.match(header, /size="large"/);
+  assert.match(header, /size="standard"/);
+  assert.match(header, /htmlFor="my-rooms-search"/);
+  assert.match(header, /htmlFor="my-rooms-sort"/);
+  assert.doesNotMatch(header, /tracking-tight|text-2xl|text-sm|text-xs|VibodeWordmark/);
+
+  assert.match(sidebar, /type-navigation/);
+  assert.match(sidebar, /type-technical-label uppercase tracking-\[0\.18em\]/);
+  assert.match(sidebar, /type-supporting/);
+  assert.match(contextBar, /type-supporting/);
+  assert.match(contextBar, /type-technical-label/);
+  assert.match(grid, /type-card-title/);
+  assert.match(grid, /type-supporting/);
+  assert.match(grid, /size="large" className="type-button mt-5"/);
+  assert.match(grid, /grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4/);
+  assert.match(grid, /aspect-\[4\/3\]/);
+  assert.match(card, /type-card-title/);
+  assert.match(card, /type-supporting/);
+  assert.match(card, /type-technical-label uppercase tracking-\[0\.16em\]/);
+  assert.match(card, /type-technical-control/);
+  assert.match(card, /aspect-\[4\/3\]/);
+  assert.match(card, /inline-flex h-7 w-7/);
+  assert.match(card, /w-44/);
+  assert.doesNotMatch(card, /type-button|text-\[10px\]|text-sm|text-xs/);
+  assert.match(moveMenu, /type-supporting/);
+  assert.doesNotMatch(moveMenu, /text-xs|text-\[11px\]/);
+  assert.match(createDialog, /type-dialog-heading/);
+  assert.match(createDialog, /type-input-label/);
+  assert.match(createDialog, /type-input/);
+  assert.match(createDialog, /className="type-button"/);
+  assert.match(surface, /max-w-md/);
+  assert.match(surface, /type-supporting w-full rounded-md/);
+  assert.match(surface, /value: "type-numeric-compact text-ink"/);
+  assert.match(surface, /label: "type-supporting text-ink-secondary"/);
+  assert.doesNotMatch(surface, /font-medium|text-xs|text-\[11px\]|type-figures-tabular/);
+  assert.doesNotMatch(layoutFile, /vibodeTypographyVariables|type-page-heading/);
+  assert.match(layoutFile, /hidden w-64 shrink-0 lg:block/);
+
+  const legacy = /text-2xl|text-xl|text-base|text-sm|text-xs|text-\[1[01]px\]|text-\[10px\]|tracking-tight|leading-relaxed|font-semibold|font-medium/;
+  for (const file of sourceFiles("components/my-rooms")) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), legacy, file);
+  }
+  for (const file of sourceFiles("app/my-rooms")) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /VibodeWordmark|vibodeTypographyVariables/);
+  }
+  const myRoomsSource = sourceFiles("components/my-rooms").map((file) => readFileSync(file, "utf8")).join("\n");
+  assert.doesNotMatch(myRoomsSource, /VibodeWordmark|type-hero|type-figures-tabular|type-section-heading/);
+
+  for (const shared of [
+    "components/ui/VibodeButton.tsx",
+    "components/ui/VibodeIconButton.tsx",
+    "components/auth/SignOutButton.tsx",
+    "components/tokens/TokenBalanceBadge.tsx",
+    "components/tokens/TokenStatusNotice.tsx",
+    "components/my-furniture/MyFurnitureHeader.tsx",
+    "app/editor/page.tsx",
+    "app/layout.tsx",
+  ]) {
+    const source = readFileSync(shared, "utf8");
+    assert.doesNotMatch(source, /vibodeTypographyVariables|lib\/typography\/fonts|type-page-heading|type-card-title/);
+  }
+  const notice = readFileSync("components/tokens/TokenStatusNotice.tsx", "utf8");
+  assert.match(notice, /<span className="font-medium">You/);
+  const badge = readFileSync("components/tokens/TokenBalanceBadge.tsx", "utf8");
+  assert.match(badge, /text-xs \$\{shellClassName\}/);
+  assert.match(badge, /<span className=\{labelClassName\}>Tokens<\/span>/);
+  assert.match(badge, /<span className=\{valueClassName\}>/);
+
+  const generated = await postcss([tailwindcss()]).process(css, { from: "app/globals.css" });
+  assert.match(generated.css, /--text-sm:\s*0\.875rem;/);
+  assert.match(generated.css, /--text-xs:\s*0\.75rem;/);
+  assert.match(generated.css, /--font-weight-semibold:\s*600;/);
+  assert.match(generated.css, /--font-weight-medium:\s*500;/);
+  const properties = new Set(["font-size", "font-weight", "line-height", "letter-spacing", "font-family"]);
+  const { rules, layers } = styleRules(generated.root, properties);
+  const button = "type-button text-sm font-semibold leading-none";
+  assert.equal(resolvedStyle(rules, layers, button, "font-family"), DM_SANS);
+  assert.equal(resolvedStyle(rules, layers, button, "font-size"), "var(--text-sm)");
+  assert.equal(resolvedStyle(rules, layers, button, "font-weight"), "var(--font-weight-semibold)");
+  assert.equal(resolvedStyle(rules, layers, button, "line-height"), "1");
+  assert.equal(resolvedStyle(rules, layers, button, "letter-spacing"), null);
+  const compact = "type-button-compact text-xs font-semibold leading-none";
+  assert.equal(resolvedStyle(rules, layers, compact, "font-family"), DM_SANS);
+  assert.equal(resolvedStyle(rules, layers, compact, "font-size"), "var(--text-xs)");
+  assert.equal(resolvedStyle(rules, layers, compact, "font-weight"), "var(--font-weight-semibold)");
+  assert.equal(resolvedStyle(rules, layers, compact, "line-height"), "1");
+  assert.equal(resolvedStyle(rules, layers, "type-page-heading", "font-size"), "1.75rem");
+  assert.equal(resolvedStyle(rules, layers, "type-page-heading", "font-weight"), "600");
+  assert.equal(resolvedStyle(rules, layers, "type-page-heading", "letter-spacing"), null);
+  assert.equal(resolvedStyle(rules, layers, "type-card-title", "font-size"), "1rem");
+  assert.equal(resolvedStyle(rules, layers, "type-card-title", "font-weight"), "500");
+  assert.equal(resolvedStyle(rules, layers, "type-dialog-heading", "font-size"), "1.125rem");
+  assert.equal(resolvedStyle(rules, layers, "type-dialog-heading", "font-weight"), "600");
+  assert.equal(resolvedStyle(rules, layers, "type-input", "font-size"), "0.875rem");
+  assert.equal(resolvedStyle(rules, layers, "type-input-label", "font-size"), "0.75rem");
+  assert.equal(resolvedStyle(rules, layers, "type-input-label", "font-weight"), "500");
+  assert.equal(resolvedStyle(rules, layers, "type-technical-label", "font-size"), "0.6875rem");
+  assert.equal(resolvedStyle(rules, layers, "type-supporting", "line-height"), "1.4");
+  assert.equal(resolvedStyle(rules, layers, "type-numeric-compact", "font-family"), DM_SANS);
+  assert.equal(resolvedStyle(rules, layers, "type-numeric-compact", "font-size"), "0.75rem");
+  assert.equal(resolvedStyle(rules, layers, "type-numeric-compact", "font-weight"), "500");
+  assert.equal(
+    resolvedStyle(rules, layers, "type-numeric-compact font-medium", "font-weight"),
+    "var(--font-weight-medium)",
+  );
 });

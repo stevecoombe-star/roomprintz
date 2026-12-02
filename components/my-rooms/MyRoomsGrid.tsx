@@ -29,7 +29,7 @@ type MyRoomsGridProps = {
 function LoadingSkeletonGrid() {
   return (
     <div className="mt-4">
-      <p className="mb-3 text-xs text-ink-secondary">Loading your saved rooms...</p>
+      <p className="type-supporting mb-3 text-ink-secondary">Loading your saved rooms...</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
           <div
@@ -52,10 +52,10 @@ function LoadingSkeletonGrid() {
 function EmptyRoomsState({ state }: { state: EmptyState }) {
   return (
     <div className="mt-6 rounded-2xl border border-dashed border-line bg-canvas-warm px-6 py-10 text-center">
-      <h3 className="text-base font-medium text-ink">{state.title}</h3>
-      <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">{state.description}</p>
+      <h3 className="type-card-title text-ink">{state.title}</h3>
+      <p className="type-supporting mx-auto mt-2 max-w-lg text-ink-secondary">{state.description}</p>
       {state.actionLabel && state.onAction ? (
-        <VibodeButton type="button" variant="primary" size="large" className="mt-5" onClick={state.onAction}>
+        <VibodeButton type="button" variant="primary" size="large" className="type-button mt-5" onClick={state.onAction}>
           {state.actionLabel}
         </VibodeButton>
       ) : null}

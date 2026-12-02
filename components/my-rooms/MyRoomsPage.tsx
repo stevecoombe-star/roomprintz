@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CreateFolderDialog } from "@/components/my-rooms/CreateFolderDialog";
 import { MyRoomsContextBar } from "@/components/my-rooms/MyRoomsContextBar";
 import { MyRoomsGrid } from "@/components/my-rooms/MyRoomsGrid";
@@ -22,6 +22,7 @@ import {
   myRoomsTokenLowLinkClass,
 } from "@/components/my-rooms/surface";
 import { VibodeButton, vibodeButtonClassName } from "@/components/ui/VibodeButton";
+import { vibodeTypographyVariables } from "@/lib/typography/fonts";
 import { VibodeIconButton } from "@/components/ui/VibodeIconButton";
 import { TokenBalanceBadge } from "@/components/tokens/TokenBalanceBadge";
 import { TokenStatusNotice } from "@/components/tokens/TokenStatusNotice";
@@ -219,6 +220,10 @@ function likelyUniqueViolation(err: unknown): boolean {
     typeof maybe.details === "string" ? maybe.details : ""
   }`.toLowerCase();
   return msg.includes("duplicate") || msg.includes("unique");
+}
+
+function MyRoomsTypographyBoundary({ children }: { children: ReactNode }) {
+  return <div className={vibodeTypographyVariables}>{children}</div>;
 }
 
 export function MyRoomsPage() {
@@ -882,33 +887,37 @@ export function MyRoomsPage() {
 
   if (authLoading) {
     return (
-      <main className={myRoomsPageClass}>
-        <div className="mx-auto max-w-4xl px-4 py-10">
-          <div className="text-sm text-ink-secondary">Checking your session...</div>
-        </div>
-      </main>
+      <MyRoomsTypographyBoundary>
+        <main className={myRoomsPageClass}>
+          <div className="mx-auto max-w-4xl px-4 py-10">
+            <div className="type-body text-ink-secondary">Checking your session...</div>
+          </div>
+        </main>
+      </MyRoomsTypographyBoundary>
     );
   }
 
   if (!user) {
     return (
-      <main className={myRoomsPageClass}>
-        <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-          <h1 className="text-2xl font-semibold text-ink">My Rooms</h1>
-          <p className="mt-2 text-sm text-ink-secondary">Please sign in to view your saved rooms.</p>
-          <Link
-            href="/login?next=/my-rooms"
-            className={`mt-6 ${vibodeButtonClassName({ variant: "outline", size: "standard" })}`}
-          >
-            Go to Sign In
-          </Link>
-        </div>
-      </main>
+      <MyRoomsTypographyBoundary>
+        <main className={myRoomsPageClass}>
+          <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+            <h1 className="type-page-heading text-ink">My Rooms</h1>
+            <p className="type-body mt-2 text-ink-secondary">Please sign in to view your saved rooms.</p>
+            <Link
+              href="/login?next=/my-rooms"
+              className={`type-button mt-6 ${vibodeButtonClassName({ variant: "outline", size: "standard" })}`}
+            >
+              Go to Sign In
+            </Link>
+          </div>
+        </main>
+      </MyRoomsTypographyBoundary>
     );
   }
 
   return (
-    <>
+    <MyRoomsTypographyBoundary>
       <MyRoomsLayout
         sidebar={
           <MyRoomsSidebar
@@ -966,7 +975,7 @@ export function MyRoomsPage() {
               lowLinkClassName={myRoomsTokenLowLinkClass}
             />
             {!folderFeatureReady ? (
-              <div className="mt-3 rounded-xl border border-warning bg-warning-surface px-3 py-2 text-xs text-warning">
+              <div className="type-supporting mt-3 rounded-xl border border-warning bg-warning-surface px-3 py-2 text-warning">
                 Folders are temporarily unavailable. You can still use All Rooms and Recents.
               </div>
             ) : null}
@@ -996,7 +1005,7 @@ export function MyRoomsPage() {
                       }
                     }
                   }}
-                  className={`${myRoomsFieldClass} text-xs`}
+                  className={`${myRoomsFieldClass} type-input`}
                 >
                   <option value="all">All Rooms</option>
                   <option value="recents">Recents</option>
@@ -1017,6 +1026,7 @@ export function MyRoomsPage() {
                     type="button"
                     variant="outline"
                     size="compact"
+                    className="type-button-compact"
                     onClick={() => handleRenameFolderStart(selectedFolder)}
                     disabled={isRenamingFolder || isDeletingFolder}
                   >
@@ -1026,6 +1036,7 @@ export function MyRoomsPage() {
                     type="button"
                     variant="destructive"
                     size="compact"
+                    className="type-button-compact"
                     onClick={() => setDeleteFolder(selectedFolder)}
                     disabled={isRenamingFolder || isDeletingFolder}
                   >
@@ -1074,23 +1085,24 @@ export function MyRoomsPage() {
       {renameRoom ? (
         <div className={myRoomsDialogScrimClass} role="dialog" aria-modal="true" aria-labelledby="rename-room-title">
           <div className={myRoomsDialogCardClass}>
-            <h2 id="rename-room-title" className="text-sm font-semibold text-ink">
+            <h2 id="rename-room-title" className="type-dialog-heading text-ink">
               Rename room
             </h2>
-            <label className="mt-3 block text-[11px] text-ink-secondary">Room title</label>
+            <label className="type-input-label mt-3 block text-ink-secondary">Room title</label>
             <input
               autoFocus
               value={renameValue}
               onChange={(event) => setRenameValue(event.target.value)}
               maxLength={120}
-              className={`mt-1 text-sm ${myRoomsFieldClass}`}
+              className={`type-input mt-1 ${myRoomsFieldClass}`}
             />
-            {renameError ? <div className="mt-2 text-xs text-danger">{renameError}</div> : null}
+            {renameError ? <div className="type-supporting mt-2 text-danger">{renameError}</div> : null}
             <div className="mt-5 flex items-center justify-end gap-2">
               <VibodeButton
                 type="button"
                 variant="outline"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   if (isRenamingRoom) return;
                   setRenameRoom(null);
@@ -1105,6 +1117,7 @@ export function MyRoomsPage() {
                 type="button"
                 variant="primary"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   void handleRenameSave();
                 }}
@@ -1120,23 +1133,24 @@ export function MyRoomsPage() {
       {renameFolder ? (
         <div className={myRoomsDialogScrimClass} role="dialog" aria-modal="true" aria-labelledby="rename-folder-title">
           <div className={myRoomsDialogCardClass}>
-            <h2 id="rename-folder-title" className="text-sm font-semibold text-ink">
+            <h2 id="rename-folder-title" className="type-dialog-heading text-ink">
               Rename folder
             </h2>
-            <label className="mt-3 block text-[11px] text-ink-secondary">Folder name</label>
+            <label className="type-input-label mt-3 block text-ink-secondary">Folder name</label>
             <input
               autoFocus
               value={renameFolderValue}
               onChange={(event) => setRenameFolderValue(event.target.value)}
               maxLength={120}
-              className={`mt-1 text-sm ${myRoomsFieldClass}`}
+              className={`type-input mt-1 ${myRoomsFieldClass}`}
             />
-            {renameFolderError ? <div className="mt-2 text-xs text-danger">{renameFolderError}</div> : null}
+            {renameFolderError ? <div className="type-supporting mt-2 text-danger">{renameFolderError}</div> : null}
             <div className="mt-5 flex items-center justify-end gap-2">
               <VibodeButton
                 type="button"
                 variant="outline"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   if (isRenamingFolder) return;
                   setRenameFolder(null);
@@ -1151,6 +1165,7 @@ export function MyRoomsPage() {
                 type="button"
                 variant="primary"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   void handleRenameFolderSave();
                 }}
@@ -1166,10 +1181,10 @@ export function MyRoomsPage() {
       {deleteRoom ? (
         <div className={myRoomsDialogScrimClass} role="dialog" aria-modal="true" aria-labelledby="delete-room-title">
           <div className={myRoomsDialogCardClass}>
-            <h2 id="delete-room-title" className="text-sm font-semibold text-ink">
+            <h2 id="delete-room-title" className="type-dialog-heading text-ink">
               Delete room
             </h2>
-            <p className="mt-2 text-xs text-ink-secondary">
+            <p className="type-supporting mt-2 text-ink-secondary">
               Delete &quot;{deleteRoom.title}&quot;? This removes the room and its generated history.
             </p>
             <div className="mt-5 flex items-center justify-end gap-2">
@@ -1177,6 +1192,7 @@ export function MyRoomsPage() {
                 type="button"
                 variant="outline"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   if (isDeletingRoom) return;
                   setDeleteRoom(null);
@@ -1189,6 +1205,7 @@ export function MyRoomsPage() {
                 type="button"
                 variant="destructive"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   void handleDeleteRoomConfirm();
                 }}
@@ -1204,10 +1221,10 @@ export function MyRoomsPage() {
       {deleteFolder ? (
         <div className={myRoomsDialogScrimClass} role="dialog" aria-modal="true" aria-labelledby="delete-folder-title">
           <div className={myRoomsDialogCardClass}>
-            <h2 id="delete-folder-title" className="text-sm font-semibold text-ink">
+            <h2 id="delete-folder-title" className="type-dialog-heading text-ink">
               Delete folder
             </h2>
-            <p className="mt-2 text-xs text-ink-secondary">
+            <p className="type-supporting mt-2 text-ink-secondary">
               Delete &quot;{deleteFolder.name}&quot;? {deleteFolderRoomCount}{" "}
               {deleteFolderRoomCount === 1 ? "room will" : "rooms will"} stay in your library and be moved to
               &quot;No folder.&quot;
@@ -1217,6 +1234,7 @@ export function MyRoomsPage() {
                 type="button"
                 variant="outline"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   if (isDeletingFolder) return;
                   setDeleteFolder(null);
@@ -1229,6 +1247,7 @@ export function MyRoomsPage() {
                 type="button"
                 variant="destructive"
                 size="standard"
+                className="type-button"
                 onClick={() => {
                   void handleDeleteFolderConfirm();
                 }}
@@ -1245,14 +1264,14 @@ export function MyRoomsPage() {
         <div className="scheme-light fixed bottom-4 right-4 z-50">
           <div
             className={
-              "max-w-sm rounded-xl border px-4 py-3 text-xs shadow-lg " +
+              "max-w-sm rounded-xl border px-4 py-3 shadow-lg " +
               (toast.type === "error"
                 ? "border-danger bg-danger/10 text-danger"
                 : "border-line bg-canvas text-ink")
             }
           >
             <div className="flex items-start gap-3">
-              <div className="flex-1 leading-relaxed">{toast.message}</div>
+              <div className="type-supporting flex-1">{toast.message}</div>
               <VibodeIconButton
                 label="Dismiss"
                 size="compact"
@@ -1271,6 +1290,6 @@ export function MyRoomsPage() {
           </div>
         </div>
       ) : null}
-    </>
+    </MyRoomsTypographyBoundary>
   );
 }

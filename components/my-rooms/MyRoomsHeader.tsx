@@ -32,8 +32,8 @@ export function MyRoomsHeader({
     <header className="rounded-2xl border border-line bg-canvas p-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">My Rooms</h1>
-          <p className="mt-1 text-xs text-ink-secondary">
+          <h1 className="type-page-heading text-ink">My Rooms</h1>
+          <p className="type-supporting mt-1 text-ink-secondary">
             Browse, reopen, and organize your latest creative rooms.
           </p>
         </div>
@@ -42,23 +42,24 @@ export function MyRoomsHeader({
           {tokenBadge}
           <Link
             href="/my-furniture"
-            className={vibodeButtonClassName({ variant: "outline", size: "standard" })}
+            className={`${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`}
           >
             My Furniture
           </Link>
-          <VibodeButton type="button" variant="primary" size="large" onClick={onUploadNewPhoto}>
+          <VibodeButton type="button" variant="primary" size="large" className="type-button" onClick={onUploadNewPhoto}>
             Start New Room
           </VibodeButton>
           <VibodeButton
             type="button"
             variant="outline"
             size="standard"
+            className="type-button"
             onClick={onCreateFolder}
             disabled={!folderFeatureReady}
           >
             New Folder
           </VibodeButton>
-          <SignOutButton className={vibodeButtonClassName({ variant: "outline", size: "standard" })} />
+          <SignOutButton className={`${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`} />
         </div>
       </div>
 
@@ -72,7 +73,7 @@ export function MyRoomsHeader({
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search room titles"
-            className={`${myRoomsFieldClass} text-sm`}
+            className={`${myRoomsFieldClass} type-input`}
           />
         </div>
 
@@ -84,7 +85,7 @@ export function MyRoomsHeader({
             id="my-rooms-sort"
             value={sortMode}
             onChange={(event) => onSortChange(event.target.value as MyRoomsSortMode)}
-            className={`${myRoomsFieldClass} text-sm`}
+            className={`${myRoomsFieldClass} type-input`}
           >
             <option value="most_recent">Most Recent</option>
             <option value="oldest">Oldest</option>

@@ -81,8 +81,8 @@ export function RoomCard({
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-canvas-warm p-4">
                 <div className="w-full max-w-[170px] rounded-lg border border-line bg-canvas px-3 py-2 text-center">
-                  <div className="text-[10px] uppercase tracking-[0.16em] text-ink-secondary">Preview</div>
-                  <div className="mt-1 truncate text-xs text-ink">Not available yet</div>
+                  <div className="type-technical-label uppercase tracking-[0.16em] text-ink-secondary">Preview</div>
+                  <div className="type-supporting mt-1 truncate text-ink">Not available yet</div>
                 </div>
               </div>
             )}
@@ -90,11 +90,11 @@ export function RoomCard({
         </div>
 
         <div className="px-1 pb-2 pt-2">
-          <h3 className="truncate text-sm font-medium text-ink" title={room.title}>
+          <h3 className="type-card-title truncate text-ink" title={room.title}>
             {room.title}
           </h3>
-          <p className="mt-1 truncate text-xs text-ink-secondary">{recencyLabel}</p>
-          <p className="mt-1 truncate text-[11px] text-ink-secondary" title={room.folder_name ?? "No folder"}>
+          <p className="type-supporting mt-1 truncate text-ink-secondary">{recencyLabel}</p>
+          <p className="type-technical-label mt-1 truncate text-ink-secondary" title={room.folder_name ?? "No folder"}>
             {room.folder_name ? `${room.folder_name}` : "No folder"}
             {room.current_stage > 0 || room.selected_model
               ? ` • Stage ${room.current_stage}${room.selected_model ? ` • ${room.selected_model}` : ""}`
@@ -135,7 +135,7 @@ export function RoomCard({
           }}
           disabled={isBusy}
           className={
-            "rounded-md border border-ink-secondary bg-canvas/90 px-2 py-1 text-xs text-ink-secondary backdrop-blur transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 " +
+            "type-technical-control rounded-md border border-ink-secondary bg-canvas/90 px-2 py-1 text-ink-secondary backdrop-blur transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 " +
             (menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100")
           }
           aria-haspopup="menu"
