@@ -43,6 +43,7 @@ const ALLOWED_BUTTON_IMPORTS = new Set([
   path.normalize("components/ui/VibodeIconButton.tsx"),
   path.normalize("app/dev/design-studio/page.tsx"),
   path.normalize("app/dev/design-studio/design-studio.tsx"),
+  path.normalize("app/dev/design-studio/typography-lab.tsx"),
 ]);
 
 function render(node: ReactElement): string {

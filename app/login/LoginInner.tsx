@@ -1,7 +1,9 @@
 "use client";
 
 import { AuthPanel } from "@/components/AuthPanel";
+import { VibodeWordmark } from "@/components/brand/VibodeWordmark";
 import { useSupabaseUser } from "@/lib/useSupabaseUser";
+import { vibodeTypographyVariables } from "@/lib/typography/fonts";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -37,17 +39,18 @@ export default function LoginInner() {
   }, [loading, user, router, next]);
 
   return (
-    <main className="scheme-light min-h-screen bg-canvas text-ink flex items-center justify-center px-4">
+    <main className={`scheme-light min-h-screen bg-canvas text-ink flex items-center justify-center px-4 ${vibodeTypographyVariables}`}>
       <div className="w-full max-w-2xl">
-        <h1 className="text-lg font-semibold mb-2 text-ink">Log in to Vibode</h1>
-        <p className="text-[11px] text-ink-secondary mb-3">
+        <VibodeWordmark className="mb-4 max-md:h-14 md:h-16 w-auto text-ink-secondary" />
+        <h1 className="type-page-heading mb-2 text-ink">Log in to Vibode</h1>
+        <p className="type-supporting text-ink-secondary mb-3">
           Use your Vibode account email and password. After login, you&apos;ll be sent to your
           workspace.
         </p>
 
-        <AuthPanel appearance="retail" />
+        <AuthPanel appearance="retail" typography="vibode" />
 
-        <p className="text-[11px] text-ink-secondary mt-2">
+        <p className="type-supporting text-ink-secondary mt-2">
           Redirect after login: <span className="text-ink">{next}</span>
         </p>
       </div>

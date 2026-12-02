@@ -5,6 +5,8 @@ import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "
 import { VibodeButton, type VibodeButtonSize, type VibodeButtonVariant } from "@/components/ui/VibodeButton";
 import { VibodeIconButton } from "@/components/ui/VibodeIconButton";
 
+import { TypographyLab } from "./typography-lab";
+
 const CANONICAL_TOKENS = [
   ["White", "--brand-white"],
   ["Warm White", "--brand-warm-white"],
@@ -485,8 +487,15 @@ export function DesignStudio() {
           </div>
         </Section>
 
+        <Section id="typography" title="Typography lab">
+          <p className="max-w-3xl text-sm text-ink-secondary">
+            Development-only comparison. These faces apply only inside the specimens below.
+          </p>
+          <TypographyLab />
+        </Section>
+
         <p className="text-sm text-ink-secondary">
-          Future sections, not built here: typography, elevation, and form fields.
+          Future sections, not built here: elevation and form fields.
         </p>
       </div>
     </main>

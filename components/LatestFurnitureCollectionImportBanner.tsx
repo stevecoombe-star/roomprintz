@@ -38,10 +38,12 @@ function buildDismissKey(importId: string | null, updatedAt: string | null): str
 
 type LatestFurnitureCollectionImportBannerProps = {
   appearance?: "default" | "retail";
+  typography?: "vibode";
 };
 
 export function LatestFurnitureCollectionImportBanner({
   appearance = "default",
+  typography,
 }: LatestFurnitureCollectionImportBannerProps = {}) {
   const pathname = usePathname();
   const [isLoading, setIsLoading] = useState(true);
@@ -118,8 +120,13 @@ export function LatestFurnitureCollectionImportBanner({
       : null;
 
   const retail = appearance === "retail";
+  const vibodeType = typography === "vibode";
   const linkClass = retail
-    ? vibodeButtonClassName({ variant: "outline", size: "compact" })
+    ? vibodeButtonClassName({
+        variant: "outline",
+        size: "compact",
+        className: vibodeType ? "type-button-compact" : undefined,
+      })
     : "rounded-lg border border-emerald-400/60 px-2.5 py-1 text-xs text-emerald-100 hover:border-emerald-300 hover:text-white";
 
   return (
@@ -135,17 +142,19 @@ export function LatestFurnitureCollectionImportBanner({
           <p
             className={
               retail
-                ? "text-xs font-medium uppercase tracking-wide text-ink-secondary"
+                ? vibodeType
+                  ? "type-technical-label uppercase text-ink-secondary"
+                  : "text-xs font-medium uppercase tracking-wide text-ink-secondary"
                 : "text-xs font-medium uppercase tracking-wide text-emerald-200"
             }
           >
             Furniture Collection added
           </p>
-          <p className={retail ? "text-sm text-ink" : "text-sm text-slate-100"}>
+          <p className={retail ? (vibodeType ? "type-card-title text-ink" : "text-sm text-ink") : "text-sm text-slate-100"}>
             {collectionName} by {partnerName}
             {itemCount !== null ? ` (${itemCount} item${itemCount === 1 ? "" : "s"})` : ""}
           </p>
-          <p className={retail ? "text-xs text-ink-secondary" : "text-xs text-slate-200/90"}>
+          <p className={retail ? (vibodeType ? "type-supporting text-ink-secondary" : "text-xs text-ink-secondary") : "text-xs text-slate-200/90"}>
             Upload or select a room to try these pieces.
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -170,7 +179,7 @@ export function LatestFurnitureCollectionImportBanner({
           onClick={dismissBanner}
           className={
             retail
-              ? "self-start rounded-lg border border-ink-secondary bg-canvas px-2 py-1 text-[11px] font-semibold text-ink-secondary hover:bg-quiet-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              ? `self-start rounded-lg border border-ink-secondary bg-canvas px-2 py-1 ${vibodeType ? "type-button-compact" : "text-[11px] font-semibold"} text-ink-secondary hover:bg-quiet-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`
               : "self-start rounded border border-slate-600 px-2 py-1 text-[11px] text-slate-300 hover:border-slate-500 hover:text-slate-100"
           }
         >

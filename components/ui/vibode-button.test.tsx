@@ -321,6 +321,6 @@ test("button source uses semantic tokens and leaves product screens untouched", 
   const script = JSON.parse(readFileSync("package.json", "utf8")).scripts["test:ui"];
   assert.equal(
     script,
-    "node --import tsx --test --test-concurrency=1 lib/brand-tokens.test.ts components/ui/vibode-button.test.tsx app/dev/design-studio/design-studio-route.test.ts components/my-rooms/my-rooms-brand.test.tsx components/landing-login-brand.test.ts",
+    "node --import tsx --test --test-concurrency=1 lib/brand-tokens.test.ts components/ui/vibode-button.test.tsx app/dev/design-studio/design-studio-route.test.ts app/dev/design-studio/typography-lab.test.ts lib/typography/typography.test.ts components/my-rooms/my-rooms-brand.test.tsx components/landing-login-brand.test.ts",
   );
 });

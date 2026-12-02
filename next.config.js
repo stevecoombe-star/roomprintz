@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingExcludes: {
+    "*": ["./brand/fonts/**/*", "./brand/logos/**/*"],
+  },
   images: {
     remotePatterns: [
       {

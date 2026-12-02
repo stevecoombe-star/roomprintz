@@ -108,6 +108,197 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/*
+ * Typography System V1.0. These utilities apply only to elements that use
+ * them. They do not change body, headings, or the font-sans mapping.
+ * Sizes are rem so they follow the root size. At the default 16px root they
+ * match the approved pixel sizes. Family variables are unset until a route
+ * opts into the local font module, so the stack stays Arial.
+ * Quicksand roles use weight 500 for marketing and 600 for application
+ * headings. DM Sans roles use font-optical-sizing: auto. Figures stay
+ * proportional unless only type-figures-tabular is added. When both
+ * explicit figure utilities are present, proportional numerals win.
+ */
+@utility type-hero {
+  /* Marketing hero: 48px / 500 / 1.10 */
+  font-family: var(--font-vibode-quicksand), Arial, Helvetica, sans-serif;
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: none;
+}
+@utility type-hero-mobile {
+  /* Mobile hero: 30px / 500 / 1.15 */
+  font-family: var(--font-vibode-quicksand), Arial, Helvetica, sans-serif;
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.15;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: none;
+}
+@utility type-page-heading {
+  /* Page heading: 28px / 600 / 1.20 */
+  font-family: var(--font-vibode-quicksand), Arial, Helvetica, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: none;
+}
+@utility type-section-heading {
+  /* Section heading: 20px / 600 / 1.25 */
+  font-family: var(--font-vibode-quicksand), Arial, Helvetica, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: none;
+}
+@utility type-dialog-heading {
+  /* Dialog heading: 18px / 600 / 1.30 */
+  font-family: var(--font-vibode-quicksand), Arial, Helvetica, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: none;
+}
+@utility type-card-title {
+  /* Card title: 16px / 500 / 1.35 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-body-large {
+  /* Large body: 16px / 400 / 1.50 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-body {
+  /* Standard body: 14px / 400 / 1.45 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-navigation {
+  /* Navigation: 14px / 500 / 1.30 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-button {
+  /* Large and standard button: 14px / 600 / 1.00 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-button-compact {
+  /* Compact button: 12px / 600 / 1.00 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-input {
+  /* Input text: 14px / 400 / 1.40 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-input-label {
+  /* Input label: 12px / 500 / 1.30 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-supporting {
+  /* Supporting text: 12px / 400 / 1.40 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-technical-label {
+  /* Technical label: 11px / 500 / 1.30 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-technical-control {
+  /* Technical control: 12px / 600 / 1.30 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-numeric {
+  /* Dimensions and prices: 14px / 500 / 1.30 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-numeric-compact {
+  /* Dimensions and prices: 12px / 500 / 1.30 */
+  font-family: var(--font-vibode-dm-sans), Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+}
+@utility type-figures-tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility type-figures-proportional {
+  font-variant-numeric: proportional-nums;
+}
+
+/*
+ * Tailwind sorts single-class utilities alphabetically, so source order
+ * cannot make the proportional utility beat the tabular one. This
+ * two-class selector stays in the utilities layer and wins by specificity.
+ */
+@layer utilities {
+  .type-figures-tabular.type-figures-proportional {
+    font-variant-numeric: proportional-nums;
+  }
+}
+
 /* Precision ring (static): always present */
 .precision-ring {
   position: relative;

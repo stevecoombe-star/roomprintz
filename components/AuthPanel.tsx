@@ -1,7 +1,7 @@
 // components/AuthPanel.tsx
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useId } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseUser } from "@/lib/useSupabaseUser";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { VibodeButton } from "@/components/ui/VibodeButton";
 type AuthPanelProps = {
   redirectToAppOnAuth?: boolean;
   appearance?: "default" | "retail";
+  typography?: "vibode";
 };
 
 type TokenSnapshotResponse = {
@@ -24,8 +25,15 @@ function errorMessageFromUnknown(err: unknown, fallback: string): string {
   return fallback;
 }
 
-export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" }: AuthPanelProps) {
+export function AuthPanel({
+  redirectToAppOnAuth = false,
+  appearance = "default",
+  typography,
+}: AuthPanelProps) {
   const { user, loading } = useSupabaseUser();
+  const emailId = useId();
+  const passwordId = useId();
+  const betaCodeId = useId();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [betaAccessCode, setBetaAccessCode] = useState("");
@@ -177,9 +185,13 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
   };
 
   const retail = appearance === "retail";
+  const vibodeType = typography === "vibode";
   const fieldClass = retail
-    ? "w-full rounded-lg bg-canvas border border-ink-secondary px-2 py-1 text-xs text-ink placeholder:text-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    ? `w-full rounded-lg bg-canvas border border-ink-secondary px-2 py-1 ${vibodeType ? "type-input" : "text-xs"} text-ink placeholder:text-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`
     : "w-full rounded-lg bg-slate-950 border border-slate-800 px-2 py-1 text-xs text-slate-100 outline-none focus:border-emerald-400";
+  const retailLabelClass = `block ${vibodeType ? "type-input-label" : "text-[11px]"} text-ink-secondary mb-1`;
+  const retailSupportClass = `${vibodeType ? "type-supporting" : "text-[11px]"} text-ink-secondary`;
+  const compactButtonClass = vibodeType ? "type-button-compact" : undefined;
 
   return (
     <section
@@ -190,19 +202,19 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
       }
     >
       {loading ? (
-        <div className={retail ? "text-xs text-ink-secondary" : "text-xs text-slate-400"}>Checking session…</div>
+        <div className={retail ? (vibodeType ? "type-supporting text-ink-secondary" : "text-xs text-ink-secondary") : "text-xs text-slate-400"}>Checking session…</div>
       ) : user ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
-            <div className={retail ? "text-xs text-ink-secondary" : "text-xs text-slate-300"}>
+            <div className={retail ? (vibodeType ? "type-body text-ink-secondary" : "text-xs text-ink-secondary") : "text-xs text-slate-300"}>
               Signed in as{" "}
-              <span className={retail ? "font-medium text-ink" : "font-medium text-slate-50"}>
+              <span className={retail ? (vibodeType ? "type-navigation text-ink" : "font-medium text-ink") : "font-medium text-slate-50"}>
                 {user.email ?? user.id}
               </span>
             </div>
 
             {/* ✅ Token counter */}
-            <div className={retail ? "text-[11px] text-ink-secondary flex items-center gap-2" : "text-[11px] text-slate-400 flex items-center gap-2"}>
+            <div className={retail ? `${retailSupportClass} flex items-center gap-2` : "text-[11px] text-slate-400 flex items-center gap-2"}>
               <span className={retail ? "text-ink-secondary" : "text-slate-400"}>Tokens:</span>
 
               {tokenLoading ? (
@@ -212,7 +224,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
                   Error
                 </span>
               ) : (
-                <span className={retail ? "text-ink font-medium" : "text-slate-100 font-medium"}>
+                <span className={retail ? (vibodeType ? "type-numeric-compact text-ink" : "text-ink font-medium") : "text-slate-100 font-medium"}>
                   {tokenBalance ?? "—"}
                 </span>
               )}
@@ -222,6 +234,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
                   type="button"
                   variant="outline"
                   size="compact"
+                  className={compactButtonClass}
                   onClick={fetchTokenBalance}
                   disabled={tokenLoading}
                   title={tokenError ?? "Refresh token balance"}
@@ -245,6 +258,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
                   type="button"
                   variant="primary"
                   size="compact"
+                  className={compactButtonClass}
                   onClick={() => startTopup(DEFAULT_TOPUP_PRICE_ID)}
                   title="Buy more tokens"
                 >
@@ -263,7 +277,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
             </div>
 
             {tokenError && (
-              <div className={retail ? "text-[11px] text-danger" : "text-[11px] text-rose-300"}>{tokenError}</div>
+              <div className={retail ? `${vibodeType ? "type-supporting" : "text-[11px]"} text-danger` : "text-[11px] text-rose-300"}>{tokenError}</div>
             )}
           </div>
 
@@ -273,7 +287,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
                 type="button"
                 variant="primary"
                 size="compact"
-                className="self-start mt-1"
+                className={vibodeType ? "type-button-compact self-start mt-1" : "self-start mt-1"}
                 onClick={() => router.push("/billing")}
               >
                 Billing
@@ -293,7 +307,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
                 type="button"
                 variant="outline"
                 size="compact"
-                className="self-start mt-1"
+                className={vibodeType ? "type-button-compact self-start mt-1" : "self-start mt-1"}
                 onClick={handleSignOut}
                 disabled={authLoading}
               >
@@ -316,10 +330,11 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-3">
               <div className="flex-1">
-                <label className={retail ? "block text-[11px] text-ink-secondary mb-1" : "block text-[11px] text-slate-400 mb-1"}>
+                <label htmlFor={emailId} className={retail ? retailLabelClass : "block text-[11px] text-slate-400 mb-1"}>
                   Email
                 </label>
                 <input
+                  id={emailId}
                   type="email"
                   className={fieldClass}
                   value={email}
@@ -329,10 +344,11 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
               </div>
 
               <div className="flex-1">
-                <label className={retail ? "block text-[11px] text-ink-secondary mb-1" : "block text-[11px] text-slate-400 mb-1"}>
+                <label htmlFor={passwordId} className={retail ? retailLabelClass : "block text-[11px] text-slate-400 mb-1"}>
                   Password
                 </label>
                 <input
+                  id={passwordId}
                   type="password"
                   className={fieldClass}
                   value={password}
@@ -343,7 +359,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
 
               <div className="flex mt-2 sm:mt-0 sm:self-end">
                 {retail ? (
-                  <VibodeButton type="button" variant="primary" size="compact" onClick={handleSignIn} disabled={authLoading}>
+                  <VibodeButton type="button" variant="primary" size="compact" className={compactButtonClass} onClick={handleSignIn} disabled={authLoading}>
                     {authLoading ? "Working…" : "Log in"}
                   </VibodeButton>
                 ) : (
@@ -361,10 +377,11 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-3">
               <div className="flex-1">
-                <label className={retail ? "block text-[11px] text-ink-secondary mb-1" : "block text-[11px] text-slate-400 mb-1"}>
+                <label htmlFor={betaCodeId} className={retail ? retailLabelClass : "block text-[11px] text-slate-400 mb-1"}>
                   Beta access code
                 </label>
                 <input
+                  id={betaCodeId}
                   type="text"
                   className={fieldClass}
                   value={betaAccessCode}
@@ -375,7 +392,7 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
 
               <div className="flex mt-2 sm:mt-0 sm:self-end">
                 {retail ? (
-                  <VibodeButton type="button" variant="outline" size="compact" onClick={handleSignUp} disabled={authLoading}>
+                  <VibodeButton type="button" variant="outline" size="compact" className={compactButtonClass} onClick={handleSignUp} disabled={authLoading}>
                     Sign up
                   </VibodeButton>
                 ) : (
@@ -393,10 +410,10 @@ export function AuthPanel({ redirectToAppOnAuth = false, appearance = "default" 
           </div>
 
           {errorMessage && (
-            <div className={retail ? "text-[11px] text-danger mt-1" : "text-[11px] text-rose-300 mt-1"}>{errorMessage}</div>
+            <div className={retail ? `${vibodeType ? "type-supporting" : "text-[11px]"} text-danger mt-1` : "text-[11px] text-rose-300 mt-1"}>{errorMessage}</div>
           )}
 
-          <p className={retail ? "text-[11px] text-ink-secondary" : "text-[11px] text-slate-500"}>
+          <p className={retail ? retailSupportClass : "text-[11px] text-slate-500"}>
             Sign up with email, password, and your beta access code. If your environment requires
             email confirmation, check your inbox before first login.
           </p>
