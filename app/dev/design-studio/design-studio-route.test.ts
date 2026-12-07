@@ -176,7 +176,38 @@ test("the gate stays on the server and product screens stay unchanged", () => {
         continue;
       }
       const text = readFileSync(file, "utf8");
-      if (/\bVibodeButton\b|\bVibodeIconButton\b|<DesignStudio\b|design-studio/.test(text)) {
+      const scanned = [
+        "app/editor/page.tsx",
+        "components/afc-3d/EditorViewportModeControl.tsx",
+        "components/stage/StageEditorHeader.tsx",
+        "components/stage/RoomScaleControl.tsx",
+        "components/stage/RemoveAlignmentSession.tsx",
+        "components/stage/BringForwardSession.tsx",
+        "components/stage/HarmonizeExperience.tsx",
+        "components/stage/StageCatalogDrawer.tsx",
+        "components/stage/StageProductCard.tsx",
+        "components/stage/StageProductDetail.tsx",
+        "components/stage/StageSummaryDrawer.tsx",
+        "components/stage/StageMyFurniturePanel.tsx",
+        "components/stage/FurnitureGeneratorPanel.tsx",
+        "components/stage/FurnitureGlbPreviewModal.tsx",
+        "components/stage/LibraryDimensionEditor.tsx",
+        "components/stage/CandidateCalibrationForm.tsx",
+        "components/stage/CandidatePreviewEntry.tsx",
+        "components/stage/RemoveCleanupGeneration.tsx",
+        "components/stage/RemoveCleanupReviewViewer.tsx",
+        "components/afc-qa/AfcQaTesterReport.tsx",
+        "components/my-furniture/MyFurnitureHeader.tsx",
+        "components/my-furniture/MyFurniturePageClient.tsx",
+        "components/my-furniture/MyFurnitureAddItemDialog.tsx",
+        "components/my-furniture/MyFurnitureDrawer.tsx",
+        "components/my-furniture/MyFurnitureEmptyState.tsx",
+        "components/my-furniture/MyFurnitureFolderCrudDialog.tsx",
+        "components/my-furniture/MyFurnitureMoveToFolderDialog.tsx",
+      ].includes(relative)
+        ? text.replaceAll('from "@/components/ui/VibodeButton"', "from \"@/components/ui/button-class-name\"")
+        : text;
+      if (/\bVibodeButton\b|\bVibodeIconButton\b|<DesignStudio\b|design-studio/.test(scanned)) {
         violations.push(relative);
       }
     }

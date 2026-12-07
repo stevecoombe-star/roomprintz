@@ -71,49 +71,49 @@ function TimelineVersionCard(props: {
   const previewUrl = getPreviewUrl(props.version);
   const versionLabel = getVersionLabel(props.version);
   const isClickable = typeof props.onSelectVersion === "function";
-  const cardClassName = `flex min-w-[52px] items-center justify-center gap-2 rounded-md border bg-neutral-950/60 px-1.5 py-1.5 transition ${
+  const cardClassName = `flex min-w-[52px] items-center justify-center gap-2 rounded-md border bg-canvas px-1.5 py-1.5 transition ${
     props.isActive
       ? "border-sky-400/70 ring-1 ring-sky-400/50"
       : props.isRepresentative
         ? "border-neutral-500/80 ring-1 ring-neutral-400/55"
-      : "border-neutral-800"
+      : "border-line"
   } ${
     isClickable
-      ? "cursor-pointer hover:border-neutral-600 hover:bg-neutral-900/70"
+      ? "cursor-pointer hover:border-ink-secondary hover:bg-canvas-warm"
       : ""
   }`;
   const cardContent = (
     <>
-      <div className="h-9 w-9 shrink-0 overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+      <div className="h-9 w-9 shrink-0 overflow-hidden rounded border border-line bg-canvas-warm">
         {previewUrl ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- timeline thumbnails are dynamic signed/storage URLs */}
             <img src={previewUrl} alt={versionLabel} className="h-full w-full object-cover" />
           </>
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[10px] text-neutral-500">IMG</div>
+          <div className="flex h-full w-full items-center justify-center text-[10px] text-ink-secondary">IMG</div>
         )}
       </div>
       {isRemoveHistoryAsset(props.version) ? (
-        <div className="inline-flex rounded-full border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-100">
+        <div className="inline-flex rounded-full border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-800">
           {REMOVE_EDIT_LABEL}
         </div>
       ) : null}
       {isCleanupHistoryAsset(props.version) ? (
-        <div className="inline-flex rounded-full border border-emerald-400/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-100">
+        <div className="inline-flex rounded-full border border-emerald-400/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-800">
           {CLEANUP_HISTORY_LABEL}
         </div>
       ) : null}
       {isHarmonizedHistoryAsset(props.version) ? (
         <div
-          className="inline-flex rounded-full border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-100"
+          className="inline-flex rounded-full border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-800"
           title={HARMONIZE_AI_DISCLOSURE_TEXT}
         >
           {HARMONIZE_AI_LABEL}
         </div>
       ) : null}
       {props.isActive ? (
-        <div className="inline-flex rounded-full border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-100">
+        <div className="inline-flex rounded-full border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-800">
           On canvas
         </div>
       ) : null}
@@ -178,15 +178,15 @@ export function ImageHistoryTimeline({
 
   return (
     <section className={className} data-history-selection={historySelectionOpen ? "open" : "blocked"}>
-      <div className="rounded-md border border-neutral-800 bg-neutral-900/50 px-3 py-2">
+      <div className="rounded-md border border-line bg-canvas px-3 py-2">
         <div className="overflow-x-auto pb-1">
           <div className="flex min-w-max items-center gap-2.5">
-            <div className="pr-1 text-xs font-medium text-neutral-300">Image History</div>
+            <div className="pr-1 text-xs font-medium text-ink">Image History</div>
             {timeline.groups.map((group, index) => (
               <div key={`group-${group.key}`} className="flex items-center gap-1.5">
-                <div className="rounded-md border border-neutral-800 bg-neutral-950/55 px-1.5 py-1">
+                <div className="rounded-md border border-line bg-canvas-warm px-1.5 py-1">
                   <div className="mb-1 flex items-center justify-between gap-2 px-0.5">
-                    <span className="text-[10px] font-semibold tracking-[0.08em] text-neutral-400">{group.label}</span>
+                    <span className="text-[10px] font-semibold tracking-[0.08em] text-ink-secondary">{group.label}</span>
                     {group.isExpandable ? (
                       <button
                         type="button"
@@ -196,7 +196,7 @@ export function ImageHistoryTimeline({
                         }}
                         aria-label={expandedByKey[group.key] ? `Collapse ${group.label}` : `Expand ${group.label}`}
                         aria-expanded={expandedByKey[group.key] === true}
-                        className="rounded border border-neutral-700 bg-neutral-900 px-1 text-[10px] text-neutral-300"
+                        className="rounded border border-line bg-canvas px-1 text-[10px] text-ink-secondary"
                       >
                         {expandedByKey[group.key] ? "▾" : "▸"}
                       </button>
@@ -222,14 +222,14 @@ export function ImageHistoryTimeline({
                   </div>
                 </div>
                 {index < timeline.groups.length - 1 || shouldShowChildSummary ? (
-                  <span className="text-xs text-neutral-500">→</span>
+                  <span className="text-xs text-ink-secondary">→</span>
                 ) : null}
               </div>
             ))}
 
             {cleanupVersions.length > 0 ? (
-              <div className="rounded-md border border-neutral-800 bg-neutral-950/55 px-1.5 py-1" data-history-cleanup="saved">
-                <div className="mb-1 px-0.5 text-[10px] font-semibold tracking-[0.08em] text-neutral-400">{CLEANUP_HISTORY_LABEL}</div>
+              <div className="rounded-md border border-line bg-canvas-warm px-1.5 py-1" data-history-cleanup="saved">
+                <div className="mb-1 px-0.5 text-[10px] font-semibold tracking-[0.08em] text-ink-secondary">{CLEANUP_HISTORY_LABEL}</div>
                 <div className="flex items-center gap-1.5">
                   {cleanupVersions.map((version) => (
                     <TimelineVersionCard
@@ -243,8 +243,8 @@ export function ImageHistoryTimeline({
               </div>
             ) : null}
             {removeVersions.length > 0 ? (
-              <div className="rounded-md border border-neutral-800 bg-neutral-950/55 px-1.5 py-1" data-history-remove="saved">
-                <div className="mb-1 px-0.5 text-[10px] font-semibold tracking-[0.08em] text-neutral-400">{REMOVE_EDIT_LABEL}</div>
+              <div className="rounded-md border border-line bg-canvas-warm px-1.5 py-1" data-history-remove="saved">
+                <div className="mb-1 px-0.5 text-[10px] font-semibold tracking-[0.08em] text-ink-secondary">{REMOVE_EDIT_LABEL}</div>
                 <div className="flex items-center gap-1.5">
                   {removeVersions.map((version) => (
                     <TimelineVersionCard
@@ -258,9 +258,9 @@ export function ImageHistoryTimeline({
               </div>
             ) : null}
             {shouldShowChildSummary ? (
-              <div className="rounded-md border border-neutral-800 bg-neutral-950/60 px-2.5 py-1.5">
+              <div className="rounded-md border border-line bg-canvas-warm px-2.5 py-1.5">
                 <div className="flex items-center gap-1.5">
-                  <div className="text-[11px] font-medium text-neutral-300">{childSummaryCollapsedLabel}</div>
+                  <div className="text-[11px] font-medium text-ink">{childSummaryCollapsedLabel}</div>
                   {timeline.childSummary.isExpandable && timeline.childSummary.totalChildren > 0 ? (
                     <button
                       type="button"
@@ -270,7 +270,7 @@ export function ImageHistoryTimeline({
                       }}
                       aria-label={isChildSummaryExpanded ? "Collapse direct children" : "Expand direct children"}
                       aria-expanded={isChildSummaryExpanded}
-                      className="rounded border border-neutral-700 bg-neutral-900 px-1 text-[10px] text-neutral-300"
+                      className="rounded border border-line bg-canvas px-1 text-[10px] text-ink-secondary"
                     >
                       {isChildSummaryExpanded ? "▾" : "▸"}
                     </button>
@@ -291,7 +291,7 @@ export function ImageHistoryTimeline({
                       onSelectVersion={selectVersion}
                     />
                   ) : (
-                    <div className="rounded border border-neutral-800 bg-neutral-900 px-2 py-1 text-[10px] text-neutral-500">
+                    <div className="rounded border border-line bg-canvas px-2 py-1 text-[10px] text-ink-secondary">
                       {formatChildZeroState(timeline.childSummary.displayKind)}
                     </div>
                   )}

@@ -113,6 +113,108 @@ export function isPartnerCatalogMigrationFileName(fileName: string): boolean {
   return /^\d{14}_vibode_stage_partner_catalog_[a-z0-9_]+\.sql$/.test(fileName);
 }
 
+export function isPartnerCatalogOrderMigrationFileName(fileName: string): boolean {
+  return /^\d{14}_vibode_stage_partner_catalog_order\.sql$/.test(fileName);
+}
+
+export function isPartnerCatalogRegistrationMigrationFileName(fileName: string): boolean {
+  return isPartnerCatalogMigrationFileName(fileName)
+    && !isPartnerCatalogOrderMigrationFileName(fileName);
+}
+
+function splitSqlAssignments(setClause: string): string[] {
+  const parts: string[] = [];
+  let current = "";
+  let depth = 0;
+  for (const char of setClause) {
+    if (char === "(") depth += 1;
+    if (char === ")") depth = Math.max(0, depth - 1);
+    if (char === "," && depth === 0) {
+      if (current.trim()) parts.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+export function partnerCatalogOrderMigrationIssues(
+  fileName: string,
+  sql: string,
+): ProductVariantIssue[] {
+  if (!isPartnerCatalogOrderMigrationFileName(fileName)) {
+    return [issue("SQL_IDENTITY_MISMATCH", `${fileName} is not a partner catalog order migration.`)];
+  }
+  const issues: ProductVariantIssue[] = [];
+  const parsed = parsePartnerCatalogSql(sql);
+  const body = sql.replace(/--[^\n]*/g, "");
+  const orderViolation = parsed.updatesVariant
+    || parsed.insertsPartner
+    || parsed.insertsCollection
+    || parsed.insertsProduct
+    || parsed.insertsVariant
+    || parsed.insertsMembership
+    || parsed.mutatesAssets
+    || parsed.touchesObjectsJson
+    || parsed.touchesScenes
+    || parsed.usesUpsert
+    || parsed.forbiddenTables.length > 0
+    || /\b(?:insert\s+into|delete\s+from|alter\s+table|drop\s+|truncate\s+)/i.test(body);
+  if (orderViolation) {
+    issues.push(issue(
+      "SQL_UPDATES_PRODUCT",
+      `${fileName} order SQL changes more than product sort_order.`,
+    ));
+  }
+  const updates = [...body.matchAll(
+    /\bupdate\s+((?:public\.)?[A-Za-z0-9_.]+)[\s\S]*?\bset\s+([\s\S]*?)\b(?:from|where)\b/gi,
+  )];
+  const updateCount = body.match(/\bupdate\s+/gi)?.length ?? 0;
+  if (!parsed.updatesProduct || updates.length === 0 || updates.length !== updateCount) {
+    issues.push(issue(
+      "SQL_IDENTITY_MISMATCH",
+      `${fileName} order SQL does not assign product sort_order.`,
+    ));
+  }
+  for (const match of updates) {
+    const table = match[1] ?? "";
+    if (!/vibode_stage_products$/i.test(table)) {
+      issues.push(issue(
+        "SQL_UPDATES_PRODUCT",
+        `${fileName} order SQL updates ${table}.`,
+      ));
+    }
+    for (const assignment of splitSqlAssignments(match[2] ?? "")) {
+      if (!/^sort_order\s*=/i.test(assignment)) {
+        issues.push(issue(
+          "SQL_UPDATES_PRODUCT",
+          `${fileName} order SQL assigns ${assignment.split("=")[0]?.trim() || "an unknown column"}.`,
+        ));
+      }
+    }
+  }
+  const creates = [...body.matchAll(/\bcreate\s+(?:or\s+replace\s+)?([A-Za-z]+)/gi)]
+    .map((match) => (match[1] ?? "").toLowerCase());
+  if (creates.length !== 1 || creates[0] !== "function" || !/\bcreate\s+or\s+replace\s+function\s+public\.vibode_stage_reorder_partner_catalog\s*\(/i.test(body)) {
+    issues.push(issue(
+      "SQL_IDENTITY_MISMATCH",
+      `${fileName} order SQL must define only vibode_stage_reorder_partner_catalog.`,
+    ));
+  }
+  if (!/revoke\s+all\s+on\s+function\s+public\.vibode_stage_reorder_partner_catalog\s*\(\s*text\s*,\s*jsonb\s*\)/i.test(body)) {
+    issues.push(issue("SQL_IDENTITY_MISMATCH", `${fileName} order SQL must revoke public execute.`));
+  }
+  if (!/grant\s+execute\s+on\s+function\s+public\.vibode_stage_reorder_partner_catalog\s*\(\s*text\s*,\s*jsonb\s*\)\s+to\s+service_role/i.test(body)) {
+    issues.push(issue("SQL_IDENTITY_MISMATCH", `${fileName} order SQL must grant execute only to service_role.`));
+  }
+  if (/grant\s+execute\s+on\s+function\s+public\.vibode_stage_reorder_partner_catalog\s*\(\s*text\s*,\s*jsonb\s*\)\s+to\s+(?:anon|authenticated|public)/i.test(body)) {
+    issues.push(issue("SQL_IDENTITY_MISMATCH", `${fileName} order SQL grants execute beyond service_role.`));
+  }
+  return issues;
+}
+
 export function listPartnerCatalogMigrations(repoRoot = process.cwd()): string[] {
   const dir = productRegistrationRepoPaths(repoRoot).migrationsDir;
   if (!existsSync(dir)) return [];

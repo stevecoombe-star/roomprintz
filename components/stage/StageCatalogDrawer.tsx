@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { StageMyFurniturePanel } from "@/components/stage/StageMyFurniturePanel";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { StageProductCard } from "@/components/stage/StageProductCard";
 import { StageProductDetail } from "@/components/stage/StageProductDetail";
 import { useBringForward } from "@/components/stage/BringForwardSession";
@@ -27,7 +28,9 @@ import {
 } from "@/lib/vibode-stage/types";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const FIELD =
+  "rounded-md border border-line bg-canvas px-2.5 py-1.5 text-xs text-ink outline-none placeholder:text-ink-secondary/70 focus:border-ink-secondary";
 
 export function StageCatalogDrawer() {
   const stage = useStageEditor();
@@ -52,6 +55,7 @@ export function StageCatalogDrawer() {
     recentlyUsedProductIds: stage.recentlyUsedProductIds,
   });
   const category = STAGE_BROWSE_CATEGORIES.find((item) => item.id === stage.catalogCategoryId);
+  const furniturePanel = stage.drawerPanel === "furniture";
 
   useLayoutEffect(() => {
     if (pendingScrollTopRef.current == null && scrollerRef.current) {
@@ -76,7 +80,9 @@ export function StageCatalogDrawer() {
 
   return (
     <aside
-      className={`flex h-full shrink-0 flex-col overflow-hidden border-r border-neutral-800 bg-neutral-950/95 ${
+      className={`flex h-full shrink-0 flex-col overflow-hidden border-r ${
+        furniturePanel ? "border-line bg-canvas text-ink" : "border-line bg-canvas text-ink"
+      } ${
         stage.catalogMotion === "smooth" ? "transition-[width] duration-200" : ""
       } ${
         stage.catalogSettled && stage.catalogOpen ? "opacity-100" : "pointer-events-none opacity-0"
@@ -94,7 +100,7 @@ export function StageCatalogDrawer() {
     >
       <div className="flex min-h-0 w-[340px] flex-1 flex-col px-3 py-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="text-sm font-medium text-neutral-100">
+          <div className={furniturePanel ? "type-section-heading text-ink" : "type-section-heading text-ink"}>
             {stage.drawerPanel === "furniture" ? "My Furniture" : "Catalog"}
           </div>
           <div className="flex items-center gap-1">
@@ -103,11 +109,19 @@ export function StageCatalogDrawer() {
               aria-pressed={stage.catalogPinned}
               aria-label={stage.catalogPinned ? "Unpin catalog" : "Pin catalog"}
               onClick={stage.catalogPinned ? stage.collapseCatalog : stage.pinCatalog}
-              className={`rounded-md border px-2 py-0.5 text-[10px] ${FOCUS} ${
-                stage.catalogPinned
-                  ? "border-neutral-500 text-neutral-100"
-                  : "border-neutral-800 text-neutral-400 hover:text-neutral-200"
-              }`}
+              className={
+                furniturePanel
+                  ? `${vibodeButtonClassName({
+                      variant: "outline",
+                      size: "compact",
+                      selected: stage.catalogPinned,
+                    })} type-button-compact`
+                  : `${vibodeButtonClassName({
+                      variant: "outline",
+                      size: "compact",
+                      selected: stage.catalogPinned,
+                    })} type-button-compact`
+              }
             >
               {stage.catalogPinned ? "Pinned" : "Pin"}
             </button>
@@ -115,7 +129,11 @@ export function StageCatalogDrawer() {
               type="button"
               aria-label="Collapse catalog"
               onClick={stage.collapseCatalog}
-              className={`rounded-md border border-neutral-800 px-2 py-0.5 text-[10px] text-neutral-400 hover:text-neutral-200 ${FOCUS}`}
+              className={
+                furniturePanel
+                  ? `${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`
+                  : `${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`
+              }
             >
               Collapse
             </button>
@@ -125,7 +143,7 @@ export function StageCatalogDrawer() {
         {stage.drawerPanel === "furniture" ? (
           <StageMyFurniturePanel placementOpen={placementOpen} />
         ) : stage.detailProductId ? (
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+          <div className="mt-3 min-h-0 flex-1 overflow-y-auto bg-canvas pr-1 text-ink">
             <StageProductDetail />
           </div>
         ) : (
@@ -133,8 +151,9 @@ export function StageCatalogDrawer() {
             <input
               value={stage.catalogQuery}
               onChange={(event) => stage.setCatalogQuery(event.target.value)}
+              aria-label="Search furniture"
               placeholder="Search furniture..."
-              className="mt-3 w-full rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-100 outline-none placeholder:text-neutral-600 focus:border-neutral-500"
+              className={`mt-3 w-full ${FIELD}`}
             />
             <div className="mt-3 flex flex-wrap gap-1" role="tablist" aria-label="Catalog modes">
               {STAGE_CATALOG_MODES.map((mode) => (
@@ -146,8 +165,8 @@ export function StageCatalogDrawer() {
                   onClick={() => stage.setCatalogMode(mode.id)}
                   className={`rounded-md px-2 py-1 text-[11px] ${FOCUS} ${
                     stage.catalogMode === mode.id
-                      ? "bg-neutral-800 text-neutral-100"
-                      : "text-neutral-400 hover:text-neutral-200"
+                      ? "bg-canvas-warm text-ink"
+                      : "text-ink-secondary hover:bg-canvas-warm hover:text-ink"
                   }`}
                 >
                   {mode.label}
@@ -166,8 +185,8 @@ export function StageCatalogDrawer() {
                     )}
                     className={`rounded-full border px-2 py-0.5 text-[10px] ${FOCUS} ${
                       stage.catalogCategoryId === item.id
-                        ? "border-neutral-500 bg-neutral-800 text-neutral-100"
-                        : "border-neutral-800 text-neutral-400 hover:text-neutral-200"
+                        ? "border-ink-secondary bg-canvas-warm text-ink"
+                        : "border-line text-ink-secondary hover:text-ink"
                     }`}
                   >
                     {item.label}
@@ -187,8 +206,8 @@ export function StageCatalogDrawer() {
                     )}
                     className={`rounded-full px-2 py-0.5 text-[10px] ${FOCUS} ${
                       stage.catalogSubcategoryId === item.id
-                        ? "bg-neutral-800 text-neutral-100"
-                        : "text-neutral-500 hover:text-neutral-300"
+                        ? "bg-canvas-warm text-ink"
+                        : "text-ink-secondary hover:text-ink"
                     }`}
                   >
                     {item.label}
@@ -206,8 +225,8 @@ export function StageCatalogDrawer() {
                     onClick={() => stage.setCollectionId(collection.collectionId)}
                     className={`rounded-full border px-2 py-0.5 text-[10px] ${FOCUS} ${
                       stage.collectionId === collection.collectionId
-                        ? "border-neutral-500 bg-neutral-800 text-neutral-100"
-                        : "border-neutral-800 text-neutral-400 hover:text-neutral-200"
+                        ? "border-ink-secondary bg-canvas-warm text-ink"
+                        : "border-line text-ink-secondary hover:text-ink"
                     }`}
                   >
                     {collection.name}
@@ -222,7 +241,7 @@ export function StageCatalogDrawer() {
               data-stage-catalog-scroller="true"
             >
               {visible.length === 0 ? (
-                <div className="py-8 text-center text-xs text-neutral-500">
+                <div className="type-supporting py-8 text-center text-ink-secondary">
                   Nothing here yet.
                 </div>
               ) : (
@@ -240,32 +259,33 @@ export function StageCatalogDrawer() {
             </div>
 
             <form
-              className="mt-3 border-t border-neutral-800 pt-3"
+              className="mt-3 border-t border-line pt-3"
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!placementOpen) return;
                 void stage.pasteProductLink();
               }}
             >
-              <div className="text-[11px] text-neutral-500">Can’t find it here? Bring your own.</div>
+              <div className="text-[11px] text-ink-secondary">Can’t find it here? Bring your own.</div>
               <div className="mt-2 flex gap-1.5">
                 <input
                   value={stage.pasteUrl}
                   onChange={(event) => stage.setPasteUrl(event.target.value)}
                   placeholder="Paste product link"
-                  className="min-w-0 flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs text-neutral-100 outline-none placeholder:text-neutral-600 focus:border-neutral-500"
+                  className="min-w-0 flex-1 rounded-md border border-line bg-canvas px-2 py-1.5 text-xs text-ink outline-none placeholder:text-ink-secondary/70 focus:border-ink-secondary"
                 />
                 <button
                   type="submit"
+                  aria-label="Preview product link"
                   disabled={!placementOpen || stage.pasteBusy}
                   title={placementOpen ? undefined : "Placement is paused during Remove inspection."}
-                  className={`rounded-md border border-neutral-700 px-2 py-1.5 text-xs text-neutral-200 ${FOCUS}`}
+                  className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                 >
                   {stage.pasteBusy ? "…" : "+"}
                 </button>
               </div>
               {stage.pasteError ? (
-                <div className="mt-1.5 text-[11px] text-amber-200">{stage.pasteError}</div>
+                <div className="mt-1.5 text-[11px] text-amber-800">{stage.pasteError}</div>
               ) : null}
             </form>
           </>

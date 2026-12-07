@@ -7,12 +7,13 @@ import {
   dimensionDraftCanSave,
 } from "@/lib/vibode-furniture/dimension-edit";
 import type { ModelDimensionAxis } from "@/lib/vibode-stage/model-dimensions";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const FIELD =
-  `w-full rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100 ${FOCUS}`;
+  `type-input mt-1 w-full rounded-md border border-line bg-canvas px-2 py-1.5 text-ink ${FOCUS}`;
 
 export function LibraryDimensionEditor({
   draft,
@@ -40,7 +41,7 @@ export function LibraryDimensionEditor({
   return (
     <div className="mt-3" data-dimension-editor="open">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-md border border-neutral-700 p-0.5" role="group" aria-label="Measurement unit">
+        <div className="flex rounded-md border border-line bg-canvas p-0.5" role="group" aria-label="Measurement unit">
           {(["cm", "in"] as const).map((unit) => (
             <button
               key={unit}
@@ -48,9 +49,11 @@ export function LibraryDimensionEditor({
               aria-pressed={draft.unit === unit}
               data-dimension-unit={unit}
               onClick={() => onUnit(unit)}
-              className={`rounded px-2 py-1 text-[11px] ${FOCUS} ${
-                draft.unit === unit ? "bg-neutral-700 text-neutral-100" : "text-neutral-400"
-              }`}
+              className={`${vibodeButtonClassName({
+                variant: "outline",
+                size: "compact",
+                selected: draft.unit === unit,
+              })} type-button-compact`}
             >
               {unit}
             </button>
@@ -62,11 +65,11 @@ export function LibraryDimensionEditor({
           aria-label={draft.locked ? "Proportions locked" : "Proportions unlocked"}
           data-dimension-lock={draft.locked ? "locked" : "unlocked"}
           onClick={() => onLocked(!draft.locked)}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-            draft.locked
-              ? "border-neutral-500 bg-neutral-800 text-neutral-100"
-              : "border-neutral-700 text-neutral-300"
-          }`}
+          className={`${vibodeButtonClassName({
+            variant: "outline",
+            size: "compact",
+            selected: draft.locked,
+          })} type-button-compact`}
         >
           <LockIcon locked={draft.locked} />
           {draft.locked ? "Proportions locked" : "Proportions unlocked"}
@@ -77,23 +80,23 @@ export function LibraryDimensionEditor({
         <DimensionField label="Depth" unit={unitLabel} value={draft.texts.depth} onChange={(value) => onEdit("depth", value)} onBlur={onBlur} />
         <DimensionField label="Height" unit={unitLabel} value={draft.texts.height} onChange={(value) => onEdit("height", value)} onBlur={onBlur} />
       </div>
-      <p className="mt-2 text-[11px] leading-5 text-neutral-500">
+      <p className="type-supporting mt-2 text-ink-secondary">
         {draft.locked ? "Changing one side changes the others to match." : DIMENSION_INDEPENDENT_NOTE}
         {" "}
         {DIMENSION_PLACEMENT_NOTE}
       </p>
       {draft.issue ? (
-        <p role="alert" className="mt-2 text-[11px] text-amber-200">{draft.issue}</p>
+        <p role="alert" className="type-supporting mt-2 text-amber-800">{draft.issue}</p>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-2 text-[11px] text-amber-200">{notice}</p>
+        <p role="status" className="type-supporting mt-2 text-amber-800">{notice}</p>
       ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           disabled={!canSave}
           onClick={onSave}
-          className={`rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-1.5 text-xs text-neutral-100 disabled:cursor-not-allowed disabled:text-neutral-600 ${FOCUS}`}
+          className={`${vibodeButtonClassName({ variant: "secondary", size: "compact" })} type-button-compact`}
         >
           {saving ? "Saving…" : "Save changes"}
         </button>
@@ -101,7 +104,7 @@ export function LibraryDimensionEditor({
           type="button"
           disabled={saving}
           onClick={onCancel}
-          className={`rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-300 disabled:cursor-not-allowed disabled:text-neutral-600 ${FOCUS}`}
+          className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
         >
           Cancel
         </button>
@@ -124,7 +127,7 @@ function DimensionField({
   onBlur: () => void;
 }) {
   return (
-    <label className="block text-[11px] text-neutral-400">
+    <label className="type-supporting block text-ink-secondary">
       {label}
       <input
         value={value}
@@ -132,7 +135,7 @@ function DimensionField({
         aria-label={`${label} in ${unit}`}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
-        className={`mt-1 ${FIELD}`}
+        className={FIELD}
       />
     </label>
   );

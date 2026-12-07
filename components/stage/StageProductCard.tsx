@@ -1,11 +1,12 @@
 "use client";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { favoriteKey } from "@/lib/vibode-stage/catalog";
 import { formatStagePrice } from "@/lib/vibode-stage/catalog";
 import type { StageProduct } from "@/lib/vibode-stage/types";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function StageProductCard({
   product,
@@ -31,7 +32,7 @@ export function StageProductCard({
   const price = formatStagePrice(product.priceAmount, product.priceCurrency);
   return (
     <article
-      className="group rounded-lg bg-neutral-900/40 p-1.5 transition hover:bg-neutral-900"
+      className="group rounded-lg bg-canvas-warm p-1.5 transition hover:bg-canvas"
       data-stage-product-card={product.productId}
       data-favorite-key={favoriteKey(product.productId, product.defaultVariantId)}
     >
@@ -49,14 +50,14 @@ export function StageProductCard({
         />
       </button>
       <div className="mt-1.5 min-w-0 px-0.5">
-        <div className="truncate text-[10px] uppercase tracking-wide text-neutral-500">
+        <div className="type-supporting line-clamp-2 min-h-[2.8em] break-words text-ink">{product.name}</div>
+        <div className="truncate text-[10px] uppercase tracking-wide text-ink-secondary">
           {product.brand}
         </div>
-        <div className="truncate text-xs text-neutral-100">{product.name}</div>
         {price ? (
-          <div className="mt-0.5 text-xs text-neutral-300">{price}</div>
+          <div className="type-numeric-compact mt-0.5 text-ink">{price}</div>
         ) : (
-          <div className="mt-0.5 text-xs text-neutral-500">Price on request</div>
+          <div className="type-supporting mt-0.5 text-ink-secondary">Price on request</div>
         )}
       </div>
       <div className="mt-1.5 flex items-center justify-between px-0.5">
@@ -65,9 +66,12 @@ export function StageProductCard({
           aria-label={favorited ? "Remove favorite" : "Favorite"}
           aria-pressed={favorited}
           onClick={onToggleFavorite}
-          className={`rounded-md px-1.5 py-0.5 text-sm ${FOCUS} ${
-            favorited ? "text-rose-300" : "text-neutral-500 hover:text-neutral-200"
-          }`}
+          className={vibodeButtonClassName({
+            variant: "outline",
+            size: "compact",
+            iconOnly: true,
+            selected: favorited,
+          })}
         >
           {favorited ? "♥" : "♡"}
         </button>
@@ -80,19 +84,13 @@ export function StageProductCard({
             event.preventDefault();
           }}
           onClick={onAdd}
-          className={`rounded-md border px-2 py-0.5 text-xs ${FOCUS} ${
-            !canAdd || addPending
-              ? "border-neutral-800 bg-neutral-950 text-neutral-600"
-              : added
-                ? "border-emerald-500/50 bg-emerald-950/50 text-emerald-100"
-                : "border-neutral-700 bg-neutral-950 text-neutral-200 hover:bg-neutral-800"
-          }`}
+          className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
         >
           {addPending ? "Adding…" : added ? "✓ Added" : "+"}
         </button>
       </div>
       {addError ? (
-        <div className="mt-1 px-0.5 text-[11px] text-amber-200" role="alert">
+        <div className="mt-1 px-0.5 text-[11px] text-amber-800" role="alert">
           {addError}
         </div>
       ) : null}

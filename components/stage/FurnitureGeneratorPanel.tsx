@@ -19,6 +19,7 @@ import {
 } from "@/lib/vibode-furniture/generator/prepare-photo";
 import { isSupportedStillImageFile, SUPPORTED_STILL_IMAGE_ACCEPT_ATTR } from "@/lib/uploadImageFileTypes";
 import { CandidatePreviewEntry } from "@/components/stage/CandidatePreviewEntry";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import {
   allowanceBalanceLine,
   betaSubmissionKey,
@@ -73,10 +74,10 @@ import {
 const BETA_PRESET_LOCKED = true;
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const FIELD =
-  "w-full min-w-0 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs text-neutral-100 outline-none focus:border-neutral-500 disabled:cursor-not-allowed disabled:text-neutral-600";
+  `type-input w-full min-w-0 rounded-md border border-line bg-canvas px-2 py-1.5 text-ink outline-none disabled:cursor-not-allowed disabled:text-ink-secondary/60 ${FOCUS}`;
 
 const GEOMETRY_OPTIONS: readonly { value: MeshyGeometryResolution; label: string }[] = [
   { value: "standard", label: "Standard" },
@@ -574,15 +575,15 @@ export function FurnitureGeneratorPanel({
       data-input-mode={mode}
       data-generation-available={entitlement?.canGenerate ? "true" : "false"}
     >
-      <h2 className="text-sm font-medium text-neutral-100">3D Furniture Generator</h2>
-      <p className="mt-1 text-[11px] leading-5 text-neutral-400">
+      <h2 className="type-dialog-heading text-ink">3D Furniture Generator</h2>
+      <p className="type-supporting mt-1 text-ink-secondary">
         Beta preset: one front photo, standard geometry, and 2K textures. Other settings stay fixed.
       </p>
-      <p className="mt-1 text-[11px] leading-5 text-neutral-500" data-eligibility={entitlement?.state ?? "unknown"}>
+      <p className="type-supporting mt-1 text-ink-secondary" data-eligibility={entitlement?.state ?? "unknown"}>
         {entitlement ? allowanceBalanceLine(entitlement) ?? entitlement.reason : "AI generation availability is checked when this panel opens."}
       </p>
       {entitlement?.reason && entitlement.state !== "unapproved" ? (
-        <p className="mt-1 text-[11px] leading-5 text-amber-200">{entitlement.reason}</p>
+        <p className="type-supporting mt-1 text-amber-800">{entitlement.reason}</p>
       ) : null}
 
       <div className="mt-3 space-y-2">
@@ -602,7 +603,7 @@ export function FurnitureGeneratorPanel({
         ))}
       </div>
 
-      <p className="mt-2 text-[11px] leading-5 text-neutral-400" data-generation-mode={mode}>
+      <p className="type-supporting mt-2 text-ink-secondary" data-generation-mode={mode}>
         {mode === "incomplete"
           ? "Add a front photo. Left, right, and back photos are optional."
           : mode === "single"
@@ -612,13 +613,13 @@ export function FurnitureGeneratorPanel({
 
       <section className="mt-3 space-y-2" aria-label="Core generation settings">
         <div>
-          <div className="text-[11px] text-neutral-400">Model</div>
-          <div className="mt-1 text-xs text-neutral-100" data-generator-model={MESHY_V1_AI_MODEL}>
+          <div className="type-supporting text-ink-secondary">Model</div>
+          <div className="type-supporting mt-1 text-ink" data-generator-model={MESHY_V1_AI_MODEL}>
             Meshy 7.1
           </div>
         </div>
         <fieldset>
-          <legend className="text-[11px] text-neutral-400">Geometry</legend>
+          <legend className="type-supporting text-ink-secondary">Geometry</legend>
           <div className="mt-1 grid grid-cols-3 gap-1" data-ultra={state.settings.geometryResolution}>
             {GEOMETRY_OPTIONS.map((option) => {
               const availability = caps.geometry[option.value];
@@ -627,10 +628,10 @@ export function FurnitureGeneratorPanel({
                 <label
                   key={option.value}
                   title={availability.reason ?? undefined}
-                  className={`rounded-md border px-1 py-1 text-center text-[10px] ${FOCUS} ${
+                  className={`type-supporting rounded-md border px-1 py-1 text-center ${FOCUS} ${
                     selected
-                      ? "border-neutral-500 bg-neutral-800 text-neutral-100"
-                      : "border-neutral-800 text-neutral-400"
+                      ? "border-ink-secondary bg-canvas-warm text-ink"
+                      : "border-line text-ink-secondary"
                   } ${availability.enabled ? "cursor-pointer" : "cursor-not-allowed opacity-40"}`}
                 >
                   <input
@@ -647,11 +648,11 @@ export function FurnitureGeneratorPanel({
               );
             })}
           </div>
-          <p className="mt-1 text-[10px] leading-4 text-neutral-500">
+          <p className="type-supporting mt-1 text-ink-secondary">
             2K and 4K are Ultra passes. 4K needs a single photo.
           </p>
         </fieldset>
-        <label className="flex items-center justify-between gap-2 text-xs text-neutral-200">
+        <label className="type-supporting flex items-center justify-between gap-2 text-ink">
           <span>Generate textures</span>
           <input
             type="checkbox"
@@ -661,7 +662,7 @@ export function FurnitureGeneratorPanel({
             onChange={(event) => updateSettings({ shouldTexture: event.target.checked })}
           />
         </label>
-        <label className="block text-[11px] text-neutral-400">
+        <label className="type-supporting block text-ink-secondary">
           Texture resolution
           <select
             aria-label="Texture resolution"
@@ -691,17 +692,17 @@ export function FurnitureGeneratorPanel({
         aria-expanded={advancedOpen}
         aria-controls="furniture-generator-advanced"
         onClick={() => setAdvancedOpen((open) => !open)}
-        className={`mt-3 rounded-md border border-neutral-800 px-2 py-1 text-left text-[11px] text-neutral-300 ${FOCUS}`}
+        className={`${vibodeButtonClassName({ variant: "outline", size: "compact", className: "mt-3 w-full" })} type-button-compact text-left`}
       >
         {advancedOpen ? "Hide advanced settings" : "Advanced settings"}
       </button>
       {advancedOpen ? (
-        <div id="furniture-generator-advanced" className="mt-2 space-y-2 rounded-md border border-neutral-800 p-2">
+        <div id="furniture-generator-advanced" className="mt-2 space-y-2 rounded-md border border-line bg-canvas-warm p-2">
           <div>
-            <div className="text-[11px] text-neutral-300">Ultra geometry</div>
-            <p className="mt-1 text-[10px] leading-4 text-neutral-500">{ultra}</p>
+            <div className="type-supporting text-ink">Ultra geometry</div>
+            <p className="type-supporting mt-1 text-ink-secondary">{ultra}</p>
           </div>
-          <label className="block text-[11px] text-neutral-400">
+          <label className="type-supporting block text-ink-secondary">
             Texture model
             <select
               aria-label="Texture model"
@@ -724,7 +725,7 @@ export function FurnitureGeneratorPanel({
             </select>
           </label>
           <label
-            className="flex items-center justify-between gap-2 text-[11px] text-neutral-300"
+            className="type-supporting flex items-center justify-between gap-2 text-ink"
             title={caps.enablePbr.reason ?? undefined}
           >
             <span>PBR maps</span>
@@ -736,7 +737,7 @@ export function FurnitureGeneratorPanel({
               onChange={(event) => updateSettings({ enablePbr: event.target.checked })}
             />
           </label>
-          <label className="block text-[11px] text-neutral-400" title={caps.texturePrompt.reason ?? undefined}>
+          <label className="type-supporting block text-ink-secondary" title={caps.texturePrompt.reason ?? undefined}>
             Texture guidance
             <textarea
               aria-label="Texture guidance"
@@ -749,7 +750,7 @@ export function FurnitureGeneratorPanel({
               onChange={(event) => updateSettings({ texturePrompt: event.target.value })}
             />
           </label>
-          <label className="flex items-start justify-between gap-2 text-[11px] text-neutral-300">
+          <label className="type-supporting flex items-start justify-between gap-2 text-ink">
             <span>Enhance reference photos</span>
             <input
               type="checkbox"
@@ -759,10 +760,10 @@ export function FurnitureGeneratorPanel({
               onChange={(event) => updateSettings({ imageEnhancement: event.target.checked })}
             />
           </label>
-          <p className="text-[10px] leading-4 text-neutral-500">
+          <p className="type-supporting text-ink-secondary">
             Off keeps the original photo look. Meshy 7.1 supports this for furniture photos.
           </p>
-          <label className="flex items-center justify-between gap-2 text-[11px] text-neutral-300">
+          <label className="type-supporting flex items-center justify-between gap-2 text-ink">
             <span>Remesh</span>
             <input
               type="checkbox"
@@ -772,10 +773,10 @@ export function FurnitureGeneratorPanel({
               onChange={(event) => updateSettings({ shouldRemesh: event.target.checked })}
             />
           </label>
-          <p className="text-[10px] leading-4 text-neutral-500">
+          <p className="type-supporting text-ink-secondary">
             Off keeps the highest-detail mesh. On simplifies it to a target face count.
           </p>
-          <label className="block text-[11px] text-neutral-400">
+          <label className="type-supporting block text-ink-secondary">
             Remesh topology
             <select
               aria-label="Remesh topology"
@@ -792,7 +793,7 @@ export function FurnitureGeneratorPanel({
               </option>
             </select>
           </label>
-          <label className="block text-[11px] text-neutral-400" title={caps.targetPolycount.reason ?? undefined}>
+          <label className="type-supporting block text-ink-secondary" title={caps.targetPolycount.reason ?? undefined}>
             Remesh face target
             <input
               aria-label="Remesh face target"
@@ -813,7 +814,7 @@ export function FurnitureGeneratorPanel({
       ) : null}
 
       {state.notices.length > 0 ? (
-        <ul role="status" className="mt-2 space-y-1 text-[11px] leading-4 text-amber-200">
+        <ul role="status" className="type-supporting mt-2 space-y-1 text-amber-800">
           {state.notices.map((notice) => <li key={notice}>{notice}</li>)}
         </ul>
       ) : null}
@@ -822,7 +823,7 @@ export function FurnitureGeneratorPanel({
 
       {visibleRecent.length > 1 ? (
         <section className="mt-3" aria-label="Recent generations" data-recent-count={visibleRecent.length}>
-          <h3 className="text-[11px] text-neutral-400">Recent generations</h3>
+          <h3 className="type-supporting text-ink-secondary">Recent generations</h3>
           <ul className="mt-1 space-y-1">
             {visibleRecent.map((item) => (
               <li key={item.jobId}>
@@ -831,11 +832,12 @@ export function FurnitureGeneratorPanel({
                   aria-pressed={displayedJob?.jobId === item.jobId}
                   data-recent-job={item.jobId}
                   onClick={() => chooseRecent(item.jobId)}
-                  className={`w-full rounded-md border px-2 py-1 text-left text-[11px] ${
-                    displayedJob?.jobId === item.jobId
-                      ? "border-neutral-500 text-neutral-100"
-                      : "border-neutral-800 text-neutral-400"
-                  } ${FOCUS}`}
+                  className={`${vibodeButtonClassName({
+                    variant: "outline",
+                    size: "compact",
+                    selected: displayedJob?.jobId === item.jobId,
+                    className: "w-full",
+                  })} type-button-compact text-left`}
                 >
                   {recentGenerationLabel(item)}
                 </button>
@@ -847,8 +849,8 @@ export function FurnitureGeneratorPanel({
 
       {displayedJob ? (
         <div className="mt-3" data-generation-phase={displayedJob.status} role="status">
-          <div className="text-xs text-neutral-100">{customerJobCopy(displayedJob).title}</div>
-          <p className="mt-1 text-[11px] leading-5 text-neutral-400">{customerJobCopy(displayedJob).detail}</p>
+          <div className="type-supporting text-ink">{customerJobCopy(displayedJob).title}</div>
+          <p className="type-supporting mt-1 text-ink-secondary">{customerJobCopy(displayedJob).detail}</p>
         </div>
       ) : null}
       {canGenerate ? (
@@ -856,7 +858,7 @@ export function FurnitureGeneratorPanel({
           type="button"
           onClick={() => void generate()}
           data-generate="ready"
-          className={`mt-3 rounded-md border border-neutral-600 bg-neutral-800 px-2.5 py-1.5 text-xs text-neutral-100 ${FOCUS}`}
+          className={`${vibodeButtonClassName({ variant: "primary", size: "standard", className: "mt-3 w-full" })} type-button`}
         >
           Generate
         </button>
@@ -866,7 +868,7 @@ export function FurnitureGeneratorPanel({
           disabled
           data-generate="unavailable"
           aria-describedby="furniture-generator-unavailable"
-          className={`mt-3 rounded-md border border-neutral-900 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-600 ${FOCUS}`}
+          className={`${vibodeButtonClassName({ variant: "primary", size: "standard", className: "mt-3 w-full" })} type-button`}
         >
           Generate
         </button>
@@ -876,12 +878,12 @@ export function FurnitureGeneratorPanel({
           type="button"
           onClick={() => void previewReadyModel()}
           data-preview-ready="true"
-          className={`mt-2 rounded-md border border-neutral-700 px-2.5 py-1.5 text-[11px] text-neutral-200 ${FOCUS}`}
+          className={`${vibodeButtonClassName({ variant: "outline", size: "compact", className: "mt-2" })} type-button-compact`}
         >
           Preview model
         </button>
       ) : null}
-      <p id="furniture-generator-unavailable" className="mt-1 text-[11px] leading-5 text-neutral-500">
+      <p id="furniture-generator-unavailable" className="type-supporting mt-1 text-ink-secondary">
         {notice ?? "Generate stays off until this account is approved and a front photo is ready."}
       </p>
       {recentPhase === "failed" && !fixture ? (
@@ -889,22 +891,22 @@ export function FurnitureGeneratorPanel({
           type="button"
           onClick={() => setReloadNonce((value) => value + 1)}
           data-recent-retry="true"
-          className={`mt-2 rounded-md border border-neutral-700 px-2.5 py-1.5 text-[11px] text-neutral-200 ${FOCUS}`}
+          className={`${vibodeButtonClassName({ variant: "outline", size: "compact", className: "mt-2" })} type-button-compact`}
         >
           Check again
         </button>
       ) : null}
 
       {showFixturePreview ? (
-        <div className="mt-3 border-t border-neutral-900 pt-3">
+        <div className="mt-3 border-t border-line pt-3">
           <button
             type="button"
             onClick={() => onOpenPreview({ kind: "fixture", label: "Local test fixture" })}
-            className={`rounded-md border border-neutral-700 px-2.5 py-1.5 text-[11px] text-neutral-200 ${FOCUS}`}
+            className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
           >
             Preview test fixture
           </button>
-          <p className="mt-1 text-[10px] leading-4 text-neutral-500">
+          <p className="type-supporting mt-1 text-ink-secondary">
             Opens a bundled chair for viewer testing. Meshy did not generate it.
           </p>
         </div>
@@ -934,7 +936,7 @@ function PhotoSlot({
   const required = slot === "front";
   return (
     <div
-      className="min-w-0 rounded-md border border-neutral-800 p-2"
+      className="min-w-0 rounded-lg border border-line bg-canvas-warm p-2"
       data-photo-drop="true"
       onDragOver={(event) => {
         event.preventDefault();
@@ -949,27 +951,27 @@ function PhotoSlot({
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] text-neutral-200">
+        <div className="type-supporting text-ink">
           {label}{" "}
-          <span className="text-neutral-500">{required ? "Required" : "Optional"}</span>
+          <span className="text-ink-secondary">{required ? "Required" : "Optional"}</span>
         </div>
         {fileName ? (
           <button
             type="button"
             onClick={onRemove}
-            className={`rounded-md border border-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-400 ${FOCUS}`}
+            className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
           >
             Remove {label.toLowerCase()} view
           </button>
         ) : null}
       </div>
       <div className="mt-2 flex min-w-0 gap-2">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-neutral-900">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-canvas-warm">
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- local object URL thumbnail, revoked with the photo
             <img src={previewUrl} alt="" className="h-full w-full object-contain" />
           ) : (
-            <span className="text-[10px] text-neutral-600">None</span>
+            <span className="type-supporting text-ink-secondary">None</span>
           )}
         </div>
         <div className="min-w-0 flex-1">
@@ -984,19 +986,19 @@ function PhotoSlot({
               event.target.value = "";
               if (file) onFile(file);
             }}
-            className="block w-full min-w-0 max-w-full text-[10px] text-neutral-400 file:mr-2 file:rounded-md file:border file:border-neutral-700 file:bg-neutral-900 file:px-2 file:py-1 file:text-[10px] file:text-neutral-200"
+            className={`type-supporting block w-full min-w-0 max-w-full text-ink-secondary file:mr-2 file:rounded-[8px] file:border file:border-ink-secondary file:bg-canvas file:px-2 file:py-1 file:text-ink-secondary ${FOCUS}`}
           />
           {fileName ? (
-            <div className="mt-1 truncate text-[10px] text-neutral-500">{fileName}</div>
+            <div className="type-supporting mt-1 truncate text-ink-secondary">{fileName}</div>
           ) : null}
           {preparing ? (
-            <div className="mt-1 text-[10px] leading-4 text-neutral-400" role="status">
+            <div className="type-supporting mt-1 text-ink-secondary" role="status">
               {FURNITURE_PHOTO_MESSAGES.preparing}
             </div>
           ) : null}
-          {error ? <div className="mt-1 text-[10px] leading-4 text-amber-200">{error}</div> : null}
+          {error ? <div className="type-supporting mt-1 text-amber-800">{error}</div> : null}
           {required ? (
-            <div className="mt-1 text-[10px] leading-4 text-neutral-500">
+            <div className="type-supporting mt-1 text-ink-secondary">
               JPG, PNG, WebP, and iPhone HEIC photos are prepared automatically. Live Photos use the still image only.
             </div>
           ) : null}

@@ -11,8 +11,11 @@ import path from "node:path";
 import { PARTNER_CATALOG_DOCUMENTS } from "./partner-catalog-documents";
 import {
   isPartnerCatalogMigrationFileName,
+  isPartnerCatalogOrderMigrationFileName,
+  isPartnerCatalogRegistrationMigrationFileName,
   listPartnerCatalogMigrations,
   parsePartnerCatalogSql,
+  partnerCatalogOrderMigrationIssues,
 } from "./partner-catalog";
 import {
   ALLOWED_PRODUCT_SYNC_COLUMNS,
@@ -66,7 +69,14 @@ export function detectPartnerCatalogSyncDrift(input: Readonly<{
     issues.push(issue("FOLD_NOT_DETERMINISTIC", "Partner catalog current-state fold is not deterministic."));
   }
 
-  const registrationFiles = listPartnerCatalogMigrations(repoRoot);
+  const catalogFiles = listPartnerCatalogMigrations(repoRoot);
+  const registrationFiles = catalogFiles.filter((fileName) => (
+    isPartnerCatalogRegistrationMigrationFileName(fileName)
+  ));
+  for (const fileName of catalogFiles.filter((name) => isPartnerCatalogOrderMigrationFileName(name))) {
+    const sql = readFileSync(path.join(paths.migrationsDir, fileName), "utf8");
+    issues.push(...partnerCatalogOrderMigrationIssues(fileName, sql));
+  }
   for (const fileName of registrationFiles) {
     if (isPartnerSyncMigrationFileName(fileName)) {
       issues.push(issue(

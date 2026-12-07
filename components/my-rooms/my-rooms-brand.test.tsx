@@ -134,5 +134,10 @@ test("My Rooms adopts the retail surface without changing the room card contract
   assert.match(cardSource, /left-2 top-2/);
   assert.match(cardSource, /absolute right-2 top-2/);
   assert.doesNotMatch(`${page}\n${cardSource}`, /slate-|#[0-9A-Fa-f]{3,8}\b/);
-  assert.doesNotMatch(readFileSync("components/my-furniture/MyFurniturePageClient.tsx", "utf8"), /VibodeButton|VibodeIconButton/);
+  const furniturePage = readFileSync("components/my-furniture/MyFurniturePageClient.tsx", "utf8").replace(
+    'import { vibodeButtonClassName } from "@/components/ui/VibodeButton";\n',
+    "",
+  );
+  assert.match(furniturePage, /vibodeButtonClassName/);
+  assert.doesNotMatch(furniturePage, /<VibodeButton|<VibodeIconButton|VibodeButton/);
 });

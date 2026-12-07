@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { useHarmonizeQaControl } from "@/components/stage/HarmonizeExportContext";
 import { useStageEditor } from "@/components/stage/StageEditorContext";
 import { harmonizeExportErrorMessage } from "@/lib/vibode-stage/harmonize-export";
@@ -41,8 +42,6 @@ import {
   submitHarmonizeQaAttempt,
 } from "@/lib/vibode-stage/harmonize-qa";
 
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
 
 const attemptGate = createHarmonizeQaAttemptGate();
 
@@ -401,42 +400,38 @@ export function HarmonizeButton() {
         disabled={disabled}
         title={title}
         onClick={onClick}
-        className={`rounded-md border px-2.5 py-1 text-xs ${FOCUS} ${
-          disabled
-            ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-            : "border-neutral-500 bg-neutral-800 text-neutral-100 hover:bg-neutral-700"
-        }`}
+        className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
       >
         {label}
       </button>
       {dialogOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
           role="presentation"
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="harmonize-disclosure-title"
-            className="w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-950 p-4 shadow-xl"
+            className="w-full max-w-md rounded-lg border border-line bg-canvas p-4 text-ink shadow-xl"
           >
-            <h2 id="harmonize-disclosure-title" className="text-sm font-medium text-neutral-100">
+            <h2 id="harmonize-disclosure-title" className="type-dialog-heading text-ink">
               {HARMONIZE_AI_LABEL}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-300">
+            <p className="type-body mt-2 text-ink">
               {HARMONIZE_AI_DISCLOSURE_TEXT}
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                className={`rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 ${FOCUS}`}
+                className={`${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`}
                 onClick={() => setDialogOpen(false)}
               >
                 Decline
               </button>
               <button
                 type="button"
-                className={`rounded-md border border-neutral-500 bg-neutral-800 px-3 py-1.5 text-xs text-neutral-100 ${FOCUS}`}
+                className={`${vibodeButtonClassName({ variant: "secondary", size: "standard" })} type-button`}
                 onClick={acceptDisclosure}
               >
                 Accept

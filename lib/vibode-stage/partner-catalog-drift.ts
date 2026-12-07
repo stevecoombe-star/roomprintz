@@ -20,10 +20,13 @@ import {
 } from "./catalog-commercial.generated";
 import {
   isPartnerCatalogMigrationFileName,
+  isPartnerCatalogOrderMigrationFileName,
+  isPartnerCatalogRegistrationMigrationFileName,
   isPartnerCatalogSqlForSlug,
   listPartnerCatalogMigrations,
   parsePartnerCatalogJson,
   parsePartnerCatalogSql,
+  partnerCatalogOrderMigrationIssues,
   partnerIdForSlug,
   validatePartnerIdentity,
   type ExistingPartnerCatalogState,
@@ -234,7 +237,12 @@ export function detectPartnerCatalogDrift(input: Readonly<{
     });
   }
 
-  const files = listPartnerCatalogMigrations(repoRoot);
+  const discovered = listPartnerCatalogMigrations(repoRoot);
+  const files = discovered.filter((fileName) => isPartnerCatalogRegistrationMigrationFileName(fileName));
+  for (const fileName of discovered.filter((name) => isPartnerCatalogOrderMigrationFileName(name))) {
+    const sql = readFileSync(path.join(paths.migrationsDir, fileName), "utf8");
+    issues.push(...partnerCatalogOrderMigrationIssues(fileName, sql));
+  }
   const mappedSql = new Set<string>();
   const unionJsonProductIds = new Set<string>();
   const unionJsonVariantIds = new Set<string>();

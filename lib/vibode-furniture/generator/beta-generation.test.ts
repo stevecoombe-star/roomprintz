@@ -801,6 +801,9 @@ test("an owner can restore a ready candidate without another generation", async 
 });
 
 test("the generator keeps a ready candidate available when no generations remain", () => {
+  const realNow = Date.now;
+  Date.now = () => Date.parse("2026-11-20T12:00:00.000Z");
+  try {
   const readyNew = recoverable({
     jobId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
     status: "ready",
@@ -957,6 +960,9 @@ test("the generator keeps a ready candidate available when no generations remain
   }));
   assert.match(expired, /This preview expired/);
   assert.doesNotMatch(expired, /data-preview-ready/);
+  } finally {
+    Date.now = realNow;
+  }
 });
 
 test("a failed recent read does not submit a generation", async () => {

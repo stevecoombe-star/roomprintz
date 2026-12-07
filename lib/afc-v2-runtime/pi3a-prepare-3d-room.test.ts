@@ -338,7 +338,7 @@ test("PI-2 reread_perspective still reuses durable EMPTY and bypasses durable TI
   const adapter = source("lib/afc-v2-production/production-adapter.server.ts");
   assert.match(
     adapter,
-    /const forceTiledRegeneration = intent === "reread_perspective"/,
+    /const forceTiledRegeneration = recovery \? false : intent === "reread_perspective"/,
   );
   const emptyBlock = adapter.slice(
     adapter.indexOf("resolveEmpty: async"),

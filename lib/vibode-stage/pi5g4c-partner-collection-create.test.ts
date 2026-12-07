@@ -1373,7 +1373,7 @@ test("PI-5G4c publish selects v4 for Collection create and keeps v1/v2/v3 routin
     reloadCatalog: async () => loadOf(productLive.catalog),
   });
   assert.equal(productOnly.status, 200, JSON.stringify(productOnly.body));
-  assert.equal(productCaptured.payloads[0]?.planVersion, 3);
+  assert.equal(productCaptured.payloads[0]?.planVersion, 5);
 
   const updateStore = createMemoryPartnerDraftStore();
   const updateAudit = createMemoryPartnerPublishAuditStore();
@@ -1440,7 +1440,7 @@ test("PI-5G4c publish selects v4 for Collection create and keeps v1/v2/v3 routin
     reloadCatalog: async () => loadOf(mixedLive.catalog),
   });
   assert.equal(mixedPublish.status, 200, JSON.stringify(mixedPublish.body));
-  assert.equal(mixedCaptured.payloads[0]?.planVersion, 4);
+  assert.equal(mixedCaptured.payloads[0]?.planVersion, 5);
   assert.ok(Array.isArray(mixedCaptured.payloads[0]?.productCreates));
   assert.ok(Array.isArray(mixedCaptured.payloads[0]?.collectionCreates));
 
@@ -1507,7 +1507,7 @@ test("PI-5G4c publish selects v4 for Collection create and keeps v1/v2/v3 routin
     reloadCatalog: async () => loadOf(variantLive.catalog),
   });
   assert.equal(variantOnly.status, 200, JSON.stringify(variantOnly.body));
-  assert.equal(variantCaptured.payloads[0]?.planVersion, 2);
+  assert.equal(variantCaptured.payloads[0]?.planVersion, 5);
 });
 
 test("PI-5G4c v4 serializer emits complete Collection rows and v3 still rejects them", () => {

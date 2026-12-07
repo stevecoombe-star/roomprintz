@@ -26,9 +26,9 @@ export function MyFurnitureToolbar({
   onBulkMove,
 }: MyFurnitureToolbarProps) {
   return (
-    <section className="mt-3 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+    <section className="mt-3 rounded-xl border border-line bg-canvas-warm p-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-xs text-slate-400">
+        <div className="type-supporting text-ink-secondary">
           {itemCount} item{itemCount === 1 ? "" : "s"}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -37,8 +37,8 @@ export function MyFurnitureToolbar({
             onClick={onToggleSelectionMode}
             className={`rounded-lg border px-3 py-1.5 text-xs transition ${
               selectionMode
-                ? "border-slate-200 bg-slate-100 text-slate-900"
-                : "border-slate-700 text-slate-200 hover:border-slate-500 hover:text-white"
+                ? "border-ink-secondary bg-canvas-warm text-ink"
+                : "border-line text-ink hover:border-ink hover:text-ink"
             }`}
           >
             {selectionMode ? "Selection on" : "Select"}
@@ -48,28 +48,28 @@ export function MyFurnitureToolbar({
               <button
                 type="button"
                 onClick={onBulkMove}
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 transition hover:border-slate-500 hover:text-white"
+                className="rounded-lg border border-line px-3 py-1.5 text-xs text-ink transition hover:border-ink hover:text-ink"
               >
                 Move to Folder ({selectedCount})
               </button>
               <button
                 type="button"
                 onClick={onClearSelection}
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+                className="rounded-lg border border-line px-3 py-1.5 type-supporting text-ink-secondary transition hover:border-ink hover:text-ink"
               >
                 Clear
               </button>
             </>
           ) : null}
 
-          <div className="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5">
+          <div className="inline-flex rounded-lg border border-line bg-canvas p-0.5">
             <button
               type="button"
               onClick={() => onViewModeChange("grid")}
               className={`rounded-md px-2 py-1 text-xs transition ${
                 viewMode === "grid"
-                  ? "bg-slate-100 text-slate-900"
-                  : "text-slate-300 hover:text-slate-100"
+                  ? "bg-canvas-warm text-ink"
+                  : "text-ink-secondary hover:text-ink"
               }`}
             >
               Grid
@@ -79,22 +79,22 @@ export function MyFurnitureToolbar({
               onClick={() => onViewModeChange("list")}
               className={`rounded-md px-2 py-1 text-xs transition ${
                 viewMode === "list"
-                  ? "bg-slate-100 text-slate-900"
-                  : "text-slate-300 hover:text-slate-100"
+                  ? "bg-canvas-warm text-ink"
+                  : "text-ink-secondary hover:text-ink"
               }`}
             >
               List
             </button>
           </div>
 
-          <label className="text-xs text-slate-400" htmlFor="my-furniture-sort">
+          <label className="type-supporting text-ink-secondary" htmlFor="my-furniture-sort">
             Sort
           </label>
           <select
             id="my-furniture-sort"
             value={sort}
             onChange={(event) => onSortChange(event.target.value as MyFurnitureSortMode)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 outline-none transition focus:border-slate-400"
+            className="rounded-lg border border-line bg-canvas px-2 py-1.5 text-xs text-ink outline-none transition focus:border-ink-secondary"
           >
             <option value="recent">Most Recent</option>
             <option value="used">Most Used</option>

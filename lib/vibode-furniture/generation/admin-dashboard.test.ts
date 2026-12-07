@@ -160,7 +160,10 @@ test("a resolved historical job with a null unresolved flag stays on the dashboa
   assert.equal(parsed?.historicalJobs[0]?.status, "saved");
   assert.equal(parsed?.historicalJobs[0]?.allowanceState, null);
   assert.equal(parsed?.historicalJobs[0]?.unresolved, false);
-  const { unresolved: _present, ...omitted } = jobSql();
+  const fullJob = jobSql();
+  const { unresolved, ...omitted } = fullJob;
+  assert.equal(Object.hasOwn(omitted, "unresolved"), false);
+  assert.equal(unresolved, fullJob.unresolved);
   const dropped = parseSqlOverview(overviewSql({
     historical_jobs_without_allowance: 1,
     historical_jobs: [omitted],

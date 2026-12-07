@@ -18,6 +18,8 @@ import { MyFurnitureMoveToFolderDialog } from "@/components/my-furniture/MyFurni
 import { MyFurnitureToolbar } from "@/components/my-furniture/MyFurnitureToolbar";
 import { TokenBalanceBadge } from "@/components/tokens/TokenBalanceBadge";
 import { TokenStatusNotice } from "@/components/tokens/TokenStatusNotice";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
+import { vibodeTypographyVariables } from "@/lib/typography/fonts";
 import { useMyFurniture } from "@/hooks/useMyFurniture";
 import { getMyFurniturePreferredImageUrl } from "@/lib/myFurniture";
 import {
@@ -511,14 +513,14 @@ export function MyFurniturePageClient() {
   const content = useMemo(() => {
     if (isLoading) {
       return (
-        <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-sm text-slate-400">
+        <div className="type-supporting mt-4 rounded-xl border border-line bg-canvas-warm p-4 text-ink-secondary">
           Loading your saved furniture...
         </div>
       );
     }
     if (error) {
       return (
-        <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100">
+        <div className="type-supporting mt-4 rounded-xl border border-danger bg-danger/10 p-4 text-danger">
           We couldn&apos;t load your saved furniture right now. Please refresh and try again.
         </div>
       );
@@ -528,7 +530,7 @@ export function MyFurniturePageClient() {
     }
     if (filteredItems.length === 0) {
       return (
-        <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-sm text-slate-400">
+        <div className="type-supporting mt-4 rounded-xl border border-line bg-canvas-warm p-4 text-ink-secondary">
           No items in this folder yet. Add an item or switch folders to continue.
         </div>
       );
@@ -603,21 +605,21 @@ export function MyFurniturePageClient() {
 
   if (authLoading) {
     return (
-      <main className="min-h-screen bg-slate-950 text-slate-100">
-        <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-400">Checking your session...</div>
+      <main className={`${vibodeTypographyVariables} scheme-light min-h-screen bg-canvas text-ink`}>
+        <div className="type-supporting mx-auto max-w-6xl px-4 py-10 text-ink-secondary">Checking your session...</div>
       </main>
     );
   }
 
   if (!user) {
     return (
-      <main className="min-h-screen bg-slate-950 text-slate-100">
+      <main className={`${vibodeTypographyVariables} scheme-light min-h-screen bg-canvas text-ink`}>
         <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-          <h1 className="text-2xl font-semibold">My Furniture</h1>
-          <p className="mt-2 text-sm text-slate-400">Please sign in to view your saved furniture.</p>
+          <h1 className="type-page-heading text-ink">My Furniture</h1>
+          <p className="type-supporting mt-2 text-ink-secondary">Please sign in to view your saved furniture.</p>
           <Link
             href="/login?next=/my-furniture"
-            className="mt-6 inline-flex rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className={`${vibodeButtonClassName({ variant: "outline", size: "standard", className: "mt-6" })} type-button`}
           >
             Go to Sign In
           </Link>
@@ -627,17 +629,17 @@ export function MyFurniturePageClient() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
+    <main className={`${vibodeTypographyVariables} scheme-light min-h-screen bg-canvas text-ink`}>
       <div className="mx-auto w-full max-w-[1440px] px-4 py-6 lg:px-6">
         <div className="mb-3 flex items-center gap-2 text-xs">
           <Link
             href="/my-rooms"
-            className="rounded-md border border-transparent px-2 py-1 text-slate-400 transition hover:border-slate-800 hover:bg-slate-900 hover:text-slate-200"
+            className="rounded-md border border-transparent px-2 py-1 text-ink-secondary transition hover:border-line hover:bg-quiet-hover hover:text-ink"
           >
             My Rooms
           </Link>
-          <span className="text-slate-600">/</span>
-          <span className="text-slate-300">My Furniture</span>
+          <span className="text-ink-secondary">/</span>
+          <span className="text-ink-secondary">My Furniture</span>
         </div>
 
         <MyFurnitureAddItemDialog
@@ -723,9 +725,24 @@ export function MyFurniturePageClient() {
           onRefresh={() => void refresh()}
           isRefreshing={isLoading}
           onAddItem={() => setIsAddItemOpen(true)}
-          tokenBadge={<TokenBalanceBadge />}
+          tokenBadge={
+            <TokenBalanceBadge
+              shellClassName="border-ink-secondary bg-canvas text-ink-secondary"
+              labelClassName="type-supporting text-ink-secondary"
+              separatorClassName="type-supporting mx-1 text-ink-secondary/70"
+              valueClassName="type-numeric-compact text-ink"
+            />
+          }
         />
-        <TokenStatusNotice className="mt-3" showGetMoreTokensCta />
+        <TokenStatusNotice
+          className="mt-3"
+          showGetMoreTokensCta
+          emptyClassName="type-supporting rounded-lg border border-danger bg-danger/10 px-3 py-2 text-danger"
+          emptyLinkClassName="type-supporting rounded-md border border-danger px-2 py-1 text-danger transition hover:bg-danger/10"
+          emptyDetailClassName="type-supporting mt-1 text-danger"
+          lowClassName="type-supporting rounded-lg border border-warning bg-warning-surface px-3 py-2 text-warning"
+          lowLinkClassName="type-supporting rounded-md border border-warning px-2 py-1 text-warning transition hover:bg-warning-surface"
+        />
         <MyFurnitureFoldersBar
           folders={folders}
           selectedScope={selectedScope}
@@ -746,7 +763,7 @@ export function MyFurniturePageClient() {
           disabled={isLoading}
         />
         {foldersError ? (
-          <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-100">
+          <div className="type-supporting mt-3 rounded-lg border border-danger bg-danger/10 p-3 text-danger">
             {foldersError}
           </div>
         ) : null}
@@ -772,13 +789,13 @@ export function MyFurniturePageClient() {
           }}
         />
         {selectedFolderId && folderCollectionContext ? (
-          <section className="mt-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2">
+          <section className="mt-3 rounded-xl border border-line bg-canvas-warm px-3 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-200">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-ink-secondary">
                   From a Furniture Collection
                 </p>
-                <p className="text-xs text-slate-100">
+                <p className="text-xs text-ink">
                   {folderCollectionContext.multiCollection
                     ? `These pieces include items from multiple Furniture Collections by ${
                         folderCollectionContext.partner?.name?.trim() || "Furniture Partner"
@@ -789,7 +806,7 @@ export function MyFurniturePageClient() {
                 </p>
                 {typeof folderCollectionContext.itemCount === "number" &&
                 Number.isFinite(folderCollectionContext.itemCount) ? (
-                  <p className="text-[11px] text-emerald-100/90">
+                  <p className="text-[11px] text-ink-secondary">
                     {Math.max(0, Math.trunc(folderCollectionContext.itemCount))} item
                     {Math.max(0, Math.trunc(folderCollectionContext.itemCount)) === 1 ? "" : "s"} from
                     this collection
@@ -801,7 +818,7 @@ export function MyFurniturePageClient() {
                   href={`${folderCollectionContext.publicUrl}${
                     folderCollectionContext.publicUrl.includes("?") ? "&" : "?"
                   }returnTo=my-furniture`}
-                  className="rounded-md border border-emerald-400/60 px-2 py-1 text-[11px] text-emerald-100 transition hover:border-emerald-300 hover:text-white"
+                  className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                 >
                   View collection
                 </Link>

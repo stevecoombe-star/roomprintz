@@ -216,11 +216,11 @@ test("processing slot frees ready and needs_review without freeing their money",
       select public.mark_vibode_furniture_generation_ambiguous('${USER}', '${REVIEW}', '${reviewNonce}', 'create_timeout')
     `)).status, "ambiguous");
     let follow = await claimFollow(USER, REVIEW);
-    let earlyAbsent = await markReview(USER, REVIEW, follow, "list_absent");
+    const earlyAbsent = await markReview(USER, REVIEW, follow, "list_absent");
     assert.equal(earlyAbsent.code, "needs_reconciliation");
     assert.equal(await statusOf(REVIEW), "ambiguous");
     follow = await claimFollow(USER, REVIEW);
-    let earlyIncomplete = await markReview(USER, REVIEW, follow, "list_incomplete");
+    const earlyIncomplete = await markReview(USER, REVIEW, follow, "list_incomplete");
     assert.equal(earlyIncomplete.code, "needs_reconciliation");
     await backdate(REVIEW, "61 seconds");
     follow = await claimFollow(USER, REVIEW);

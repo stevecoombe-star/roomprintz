@@ -2,14 +2,13 @@
 
 import type { CalibrationAxis } from "@/lib/vibode-furniture/generation/calibrate";
 import type { CalibrationSavePhase } from "@/lib/vibode-furniture/generator/calibration-ui";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const FIELD =
-  "w-full min-w-0 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs text-neutral-100 outline-none placeholder:text-neutral-600 focus:border-neutral-500 disabled:cursor-not-allowed disabled:text-neutral-600";
-
-const BUTTON = `rounded-md border px-2.5 py-1.5 text-xs ${FOCUS}`;
+  `type-input w-full min-w-0 rounded-md border border-line bg-canvas px-2 py-1.5 text-ink outline-none placeholder:text-ink-secondary/70 disabled:cursor-not-allowed disabled:text-ink-secondary/60 ${FOCUS}`;
 
 export function CandidateCalibrationForm({
   generatedCentimetres,
@@ -58,7 +57,7 @@ export function CandidateCalibrationForm({
   const inputsDisabled = saving || locked;
   return (
     <div data-calibration="candidate" data-calibration-axis={axis} data-save-phase={phase}>
-      <p className="text-[11px] leading-5 text-neutral-500" data-dimension-authority="generated">
+      <p className="type-supporting text-ink-secondary" data-dimension-authority="generated">
         Uncalibrated generated measurements, not verified product sizes.
         {" "}
         {generatedCentimetres}, width × depth × height.
@@ -84,7 +83,7 @@ export function CandidateCalibrationForm({
         />
       </div>
       <div className="mt-2 flex flex-wrap items-end gap-2">
-        <label className="text-[11px] text-neutral-400">
+        <label className="type-supporting text-ink-secondary">
           Measurement
           <select
             value={axis}
@@ -98,7 +97,7 @@ export function CandidateCalibrationForm({
             <option value="depth">Depth</option>
           </select>
         </label>
-        <label className="min-w-[8rem] flex-1 text-[11px] text-neutral-400">
+        <label className="type-supporting min-w-[8rem] flex-1 text-ink-secondary">
           Real-world size
           <input
             value={targetText}
@@ -110,18 +109,18 @@ export function CandidateCalibrationForm({
             className={`${FIELD} mt-1`}
           />
         </label>
-        <p className="pb-1.5 text-[11px] text-neutral-300" data-calibration-target={targetLabel ? "ready" : "empty"}>
+        <p className="type-supporting pb-1.5 text-ink" data-calibration-target={targetLabel ? "ready" : "empty"}>
           {targetLabel ?? "Centimetres appear after a measurement."}
         </p>
       </div>
-      <p className="mt-2 text-xs text-neutral-200" data-calibration-result={resultLabel ? "ready" : "empty"}>
+      <p className="type-supporting mt-2 text-ink" data-calibration-result={resultLabel ? "ready" : "empty"}>
         {resultLabel
           ? `Saved size ${resultLabel}. Width, depth, and height scale together.`
           : "The saved size appears after you enter one measurement."}
       </p>
-      {issue ? <p className="mt-1 text-[11px] leading-5 text-amber-200">{issue}</p> : null}
+      {issue ? <p className="type-supporting mt-1 text-amber-800">{issue}</p> : null}
       {confirming ? (
-        <p className="mt-2 text-[11px] leading-5 text-neutral-200">
+        <p className="type-supporting mt-2 text-ink">
           Create a permanent My Furniture model at this size? The generated candidate stays unchanged.
         </p>
       ) : null}
@@ -133,7 +132,7 @@ export function CandidateCalibrationForm({
               disabled={!saveEnabled}
               data-save-enabled={saveEnabled ? "true" : "false"}
               onClick={onCommit}
-              className={`${BUTTON} border-neutral-500 bg-neutral-800 text-neutral-100 disabled:cursor-not-allowed disabled:border-neutral-900 disabled:text-neutral-600`}
+              className={`${vibodeButtonClassName({ variant: "secondary", size: "compact" })} type-button-compact`}
             >
               {saving ? "Saving…" : "Create permanent model"}
             </button>
@@ -141,7 +140,7 @@ export function CandidateCalibrationForm({
               type="button"
               disabled={saving}
               onClick={onBack}
-              className={`${BUTTON} border-neutral-700 text-neutral-300 disabled:cursor-not-allowed disabled:text-neutral-600`}
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
             >
               Back
             </button>
@@ -152,14 +151,14 @@ export function CandidateCalibrationForm({
             disabled={!canReview || locked}
             data-save-enabled="false"
             onClick={onReview}
-            className={`${BUTTON} border-neutral-500 bg-neutral-800 text-neutral-100 disabled:cursor-not-allowed disabled:border-neutral-900 disabled:text-neutral-600`}
+            className={`${vibodeButtonClassName({ variant: "secondary", size: "compact" })} type-button-compact`}
           >
             Save to My Furniture
           </button>
         )}
       </div>
       {notice ? (
-        <p role="alert" className="mt-2 text-[11px] leading-5 text-amber-200">{notice}</p>
+        <p role="alert" className="type-supporting mt-2 text-amber-800">{notice}</p>
       ) : null}
     </div>
   );

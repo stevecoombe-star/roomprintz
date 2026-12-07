@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { getSupabaseBrowserAccessToken } from "@/lib/supabaseBrowser";
 import {
   getMyFurnitureDisplayTitle,
@@ -259,18 +260,18 @@ export function MyFurnitureDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/70"
+      className="fixed inset-0 z-50 flex justify-end bg-ink/40"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
       role="dialog"
       aria-modal="true"
     >
-      <aside className="h-full w-full max-w-md overflow-y-auto border-l border-slate-800 bg-slate-950 p-4">
+      <aside className="h-full w-full max-w-md overflow-y-auto border-l border-line bg-canvas p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">{title}</h2>
-            <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+            <h2 className="type-dialog-heading text-ink">{title}</h2>
+            <p className="mt-1 type-supporting text-ink-secondary">{subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
             {!isEditing ? (
@@ -278,7 +279,7 @@ export function MyFurnitureDrawer({
                 type="button"
                 disabled={isActing || isSaving || isDeleting}
                 onClick={() => setIsEditing(true)}
-                className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100 disabled:opacity-50"
+                className="rounded-md border border-line px-2 py-1 type-supporting text-ink-secondary transition hover:border-ink hover:text-ink disabled:opacity-50"
               >
                 Edit details
               </button>
@@ -287,7 +288,7 @@ export function MyFurnitureDrawer({
               type="button"
               disabled={isDeleting}
               onClick={onClose}
-              className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+              className="rounded-md border border-line px-2 py-1 type-supporting text-ink-secondary transition hover:border-ink hover:text-ink"
             >
               Close
             </button>
@@ -299,40 +300,40 @@ export function MyFurnitureDrawer({
             /* eslint-disable-next-line @next/next/no-img-element -- drawer preview uses runtime item URLs with controlled object-fit behavior */
             <img src={imageUrl} alt={title} className="h-64 w-full object-contain p-3" />
           ) : (
-            <div className="flex h-64 items-center justify-center text-xs text-slate-500">No preview</div>
+            <div className="flex h-64 items-center justify-center type-supporting text-ink-secondary">No preview</div>
           )}
         </div>
 
-        <dl className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-3 text-xs">
+        <dl className="mt-4 space-y-3 rounded-xl border border-line bg-canvas-warm p-3 text-xs">
           <div>
-            <dt className="text-slate-500">Usage</dt>
-            <dd className="mt-0.5 text-slate-200">{getMyFurnitureUsageSignal(effectiveItem)}</dd>
+            <dt className="text-ink-secondary">Usage</dt>
+            <dd className="mt-0.5 text-ink">{getMyFurnitureUsageSignal(effectiveItem)}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Created</dt>
-            <dd className="mt-0.5 text-slate-200">{formatDateTime(effectiveItem.createdAt)}</dd>
+            <dt className="text-ink-secondary">Created</dt>
+            <dd className="mt-0.5 text-ink">{formatDateTime(effectiveItem.createdAt)}</dd>
           </div>
           {!isEditing && supplier ? (
             <div>
-              <dt className="text-slate-500">Supplier</dt>
-              <dd className="mt-0.5 text-slate-200">{supplier}</dd>
+              <dt className="text-ink-secondary">Supplier</dt>
+              <dd className="mt-0.5 text-ink">{supplier}</dd>
             </div>
           ) : null}
           {!isEditing && priceLabel ? (
             <div>
-              <dt className="text-slate-500">Price</dt>
-              <dd className="mt-0.5 text-slate-200">{priceLabel}</dd>
+              <dt className="text-ink-secondary">Price</dt>
+              <dd className="mt-0.5 text-ink">{priceLabel}</dd>
             </div>
           ) : null}
           {!isEditing && productUrl ? (
             <div>
-              <dt className="text-slate-500">View product</dt>
-              <dd className="mt-0.5 break-all text-slate-300">
+              <dt className="text-ink-secondary">View product</dt>
+              <dd className="mt-0.5 break-all text-ink-secondary">
                 <a
                   href={productUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-slate-500 underline-offset-2 hover:text-slate-100"
+                  className="underline decoration-ink-secondary underline-offset-2 hover:text-ink"
                 >
                   {productUrl}
                 </a>
@@ -342,73 +343,73 @@ export function MyFurnitureDrawer({
         </dl>
 
         {!isEditing && hasCommercialMetadata ? (
-          <section className="mt-4 rounded-xl border border-slate-800 bg-slate-900/40 p-3 text-xs">
-            <h3 className="text-slate-400">Commercial</h3>
+          <section className="mt-4 rounded-xl border border-line bg-canvas-warm p-3 text-xs">
+            <h3 className="text-ink-secondary">Commercial</h3>
             {effectiveItem.partnerName ? (
-              <p className="mt-2 text-slate-200">
-                <span className="text-slate-500">Partner:</span> {effectiveItem.partnerName}
+              <p className="mt-2 text-ink">
+                <span className="text-ink-secondary">Partner:</span> {effectiveItem.partnerName}
               </p>
             ) : null}
             {effectiveItem.hasExclusiveDiscount && effectiveItem.discountDisplayLabel ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full border border-violet-300/30 bg-violet-300/10 px-2.5 py-1 text-[11px] font-medium text-violet-100">
+                <span className="type-supporting inline-flex items-center rounded-full border border-line bg-canvas px-2.5 py-1 text-ink-secondary">
                   {effectiveItem.discountDisplayLabel}
                 </span>
                 {discountPercentLabel ? (
-                  <span className="text-[11px] text-violet-200/90">{discountPercentLabel}</span>
+                  <span className="type-supporting text-ink-secondary">{discountPercentLabel}</span>
                 ) : null}
               </div>
             ) : null}
             {effectiveItem.hasExclusiveDiscount && priceLabel && effectiveItem.discountedPriceText ? (
-              <p className="mt-2 text-slate-200">
-                <span className="text-slate-500 line-through decoration-slate-500/80">{priceLabel}</span>{" "}
-                <span className="font-medium text-slate-100">{effectiveItem.discountedPriceText}</span>
+              <p className="mt-2 text-ink">
+                <span className="text-ink-secondary line-through decoration-ink-secondary/80">{priceLabel}</span>{" "}
+                <span className="font-medium text-ink">{effectiveItem.discountedPriceText}</span>
               </p>
             ) : null}
           </section>
         ) : null}
 
         {isEditing ? (
-          <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+          <div className="mt-4 rounded-xl border border-line bg-canvas-warm p-3">
             <div className="grid gap-3">
               <input
                 value={form.displayName}
                 onChange={(event) => setForm({ ...form, displayName: event.target.value })}
                 placeholder="Name"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-slate-500"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-ink-secondary"
               />
               <input
                 value={form.supplier}
                 onChange={(event) => setForm({ ...form, supplier: event.target.value })}
                 placeholder="Supplier"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-slate-500"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-ink-secondary"
               />
               <input
                 value={form.priceText}
                 onChange={(event) => setForm({ ...form, priceText: event.target.value })}
                 placeholder="Price (e.g. $499)"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-slate-500"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-ink-secondary"
               />
               <input
                 value={form.sourceUrl}
                 onChange={(event) => setForm({ ...form, sourceUrl: event.target.value })}
                 placeholder="Product link"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-slate-500"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-ink-secondary"
               />
               <input
                 value={form.category}
                 onChange={(event) => setForm({ ...form, category: event.target.value })}
                 placeholder="Category"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-slate-500"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-ink-secondary"
               />
             </div>
-            {saveError ? <p className="mt-2 text-xs text-rose-300">{saveError}</p> : null}
+            {saveError ? <p className="mt-2 text-xs text-danger">{saveError}</p> : null}
             <div className="mt-3 flex items-center gap-2">
               <button
                 type="button"
                 disabled={isSaving || isDeleting}
                 onClick={() => void handleSave()}
-                className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-900 transition hover:bg-white disabled:opacity-50"
+                className={`${vibodeButtonClassName({ variant: "secondary", size: "standard" })} type-button`}
               >
                 {isSaving ? "Saving..." : "Save"}
               </button>
@@ -416,7 +417,7 @@ export function MyFurnitureDrawer({
                 type="button"
                 disabled={isSaving || isDeleting}
                 onClick={handleCancel}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+                className={`${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`}
               >
                 Cancel
               </button>
@@ -430,7 +431,7 @@ export function MyFurnitureDrawer({
               type="button"
               disabled={isActing || isSaving || isOpeningOutbound || isDeleting}
               onClick={() => void handleOpenOutbound()}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-100 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+              className="rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink transition hover:border-ink hover:text-ink disabled:opacity-50"
             >
               {isOpeningOutbound ? "Opening..." : ctaLabel}
             </button>
@@ -439,7 +440,7 @@ export function MyFurnitureDrawer({
             type="button"
             disabled={isActing || isSaving || isDeleting}
             onClick={() => onUseInRoom(effectiveItem!.id)}
-            className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-900 transition hover:bg-white disabled:opacity-50"
+            className={`${vibodeButtonClassName({ variant: "secondary", size: "standard" })} type-button`}
           >
             Use in Room
           </button>
@@ -447,14 +448,14 @@ export function MyFurnitureDrawer({
             type="button"
             disabled={isActing || isSaving || isDeleting}
             onClick={() => void handleDelete()}
-            className="rounded-lg border border-rose-500/40 px-3 py-2 text-xs font-medium text-rose-200 transition hover:border-rose-400/70 hover:text-rose-100 disabled:opacity-50"
+            className="type-supporting rounded-lg border border-danger px-3 py-2 font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
           >
             {isDeleting ? "Deleting..." : "Delete"}
           </button>
         </div>
-        {outboundError ? <p className="mt-2 text-xs text-rose-300">{outboundError}</p> : null}
-        {deleteError ? <p className="mt-2 text-xs text-rose-300">{deleteError}</p> : null}
-        <p className="mt-2 text-xs text-slate-400">
+        {outboundError ? <p className="mt-2 text-xs text-danger">{outboundError}</p> : null}
+        {deleteError ? <p className="mt-2 text-xs text-danger">{deleteError}</p> : null}
+        <p className="mt-2 type-supporting text-ink-secondary">
           Load this item into Paste-to-Place so you can place it in your room.
         </p>
       </aside>

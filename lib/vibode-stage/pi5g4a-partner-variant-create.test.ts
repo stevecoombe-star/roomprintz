@@ -695,7 +695,7 @@ test("PI-5G4a publish selects v2 for creates, v1 for update-only, and inserts wi
   });
   assert.equal(published.status, 200, JSON.stringify(published.body));
   assert.equal((published.body as { status?: string }).status, "accepted");
-  assert.equal(opened.payloads[0]?.planVersion, 2);
+  assert.equal(opened.payloads[0]?.planVersion, 5);
   assert.ok(Array.isArray(opened.payloads[0]?.variantCreates));
   const inserted = opened.live.catalog.variants.find((item) => item.variantId === OAK_VARIANT_ID);
   assert.ok(inserted);
@@ -708,7 +708,7 @@ test("PI-5G4a publish selects v2 for creates, v1 for update-only, and inserts wi
   const document = audit?.document as { variants?: { create?: unknown[] } };
   assert.ok(Array.isArray(document.variants?.create));
   const plan = audit?.plan as { planVersion?: number; variantCreates?: unknown[] };
-  assert.equal(plan.planVersion, 2);
+  assert.equal(plan.planVersion, 5);
   assert.ok(Array.isArray(plan.variantCreates));
 
   const retry = await publishPartnerPatchDraft({
@@ -793,7 +793,7 @@ test("PI-5G4a publish selects v2 for creates, v1 for update-only, and inserts wi
     body: { expectedDraftRevision: 2 },
   });
   assert.equal(mixed.status, 200, JSON.stringify(mixed.body));
-  assert.equal(mixedCaptured.payloads[0]?.planVersion, 2);
+  assert.equal(mixedCaptured.payloads[0]?.planVersion, 5);
   assert.ok(Array.isArray(mixedCaptured.payloads[0]?.productUpdates));
   assert.ok(Array.isArray(mixedCaptured.payloads[0]?.variantCreates));
 

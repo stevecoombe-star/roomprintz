@@ -2,17 +2,15 @@
 
 import { useEffect, useState } from "react";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import {
   candidatePreviewVisible,
   requestCandidatePreview,
 } from "@/lib/vibode-furniture/generator/candidate-preview";
 import type { GlbPreviewRequest } from "@/lib/vibode-furniture/generator/preview";
 
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
-
 const FIELD =
-  "mt-1 w-full min-w-0 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs text-neutral-100 outline-none focus:border-neutral-500 disabled:cursor-not-allowed disabled:text-neutral-600";
+  "type-input mt-1 w-full min-w-0 rounded-md border border-line bg-canvas px-2 py-1.5 text-ink outline-none focus:border-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50";
 
 export function CandidatePreviewEntry({
   onOpenPreview,
@@ -69,20 +67,20 @@ export function CandidatePreviewEntry({
 
   return (
     <form
-      className="mt-3 border-t border-neutral-900 pt-3"
+      className="mt-3 border-t border-line pt-3"
       data-candidate-preview="job"
       onSubmit={(event) => {
         event.preventDefault();
         void openOwnedCandidate();
       }}
     >
-      <div className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+      <div className="type-supporting font-medium text-ink-secondary">
         Preview a generated model
       </div>
-      <p className="mt-1 text-[11px] leading-5 text-neutral-500">
+      <p className="type-supporting mt-1 text-ink-secondary">
         Opens a private model you own. It does not save the model, change it, or start a new generation.
       </p>
-      <label className="mt-2 block text-[11px] text-neutral-400">
+      <label className="type-input-label mt-2 block text-ink-secondary">
         Job ID
         <input
           value={jobId}
@@ -96,12 +94,12 @@ export function CandidatePreviewEntry({
       <button
         type="submit"
         disabled={pending}
-        className={`mt-2 rounded-md border border-neutral-700 px-2.5 py-1.5 text-[11px] text-neutral-200 disabled:cursor-not-allowed disabled:text-neutral-600 ${FOCUS}`}
+        className={`${vibodeButtonClassName({ variant: "outline", size: "compact", className: "mt-2" })} type-button-compact`}
       >
         {pending ? "Opening…" : "Preview"}
       </button>
       {message ? (
-        <p role="alert" className="mt-2 text-[11px] leading-5 text-amber-200">{message}</p>
+        <p role="alert" className="type-supporting mt-2 text-amber-800">{message}</p>
       ) : null}
     </form>
   );

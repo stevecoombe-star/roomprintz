@@ -271,8 +271,29 @@ test("the operational font module is local and activated on landing, login, and 
   }
   assert.deepEqual(
     [...activated].sort(),
-    ["app/login/LoginInner.tsx", "app/page.tsx", "components/my-rooms/MyRoomsPage.tsx"],
+    [
+      "app/editor/page.tsx",
+      "app/login/LoginInner.tsx",
+      "app/page.tsx",
+      "components/my-furniture/MyFurniturePageClient.tsx",
+      "components/my-rooms/MyRoomsPage.tsx",
+      "components/stage/FurnitureGlbPreviewModal.tsx",
+      "components/stage/RemoveCleanupReviewViewer.tsx",
+    ],
   );
+  const reviewPortal = readFileSync("components/stage/RemoveCleanupReviewViewer.tsx", "utf8");
+  assert.match(reviewPortal, /import\("@\/lib\/typography\/fonts"\)/);
+  assert.match(reviewPortal, /\.catch\(/);
+  assert.match(reviewPortal, /if \(!cancelled\) setPortalFonts\(""\)/);
+  assert.match(reviewPortal, /createPortal\(/);
+  assert.doesNotMatch(reviewPortal, /from "@\/lib\/typography\/fonts"/);
+  const previewPortal = readFileSync("components/stage/FurnitureGlbPreviewModal.tsx", "utf8");
+  assert.match(previewPortal, /import\("@\/lib\/typography\/fonts"\)/);
+  assert.match(previewPortal, /if \(!cancelled\) setPortalFonts\(fonts\.vibodeTypographyVariables\)/);
+  assert.match(previewPortal, /\.catch\(\(\) => \{\s*if \(!cancelled\) setPortalFonts\(""\);\s*\}\)/);
+  assert.match(previewPortal, /cancelled = true/);
+  assert.match(previewPortal, /createPortal\(/);
+  assert.doesNotMatch(previewPortal, /from "@\/lib\/typography\/fonts"/);
   const landing = readFileSync("app/page.tsx", "utf8");
   assert.match(landing, /vibodeTypographyVariables/);
   assert.match(landing, /max-md:h-14 md:h-16 w-auto text-ink-secondary/);
@@ -298,7 +319,6 @@ test("the operational font module is local and activated on landing, login, and 
   for (const untouched of [
     "app/login/page.tsx",
     "app/my-rooms/page.tsx",
-    "app/editor/page.tsx",
     "app/layout.tsx",
     "app/my-furniture/page.tsx",
     "app/partner/page.tsx",
@@ -307,10 +327,49 @@ test("the operational font module is local and activated on landing, login, and 
     const source = readFileSync(untouched, "utf8");
     assert.doesNotMatch(source, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|type-hero|type-button/);
   }
+  const editorShell = readFileSync("app/editor/page.tsx", "utf8");
+  assert.match(editorShell, /<VibodeWordmark className="h-8 w-auto shrink-0 text-ink-secondary" \/>/);
+  assert.match(editorShell, /import \{ vibodeTypographyVariables \} from "@\/lib\/typography\/fonts";/);
+  assert.equal((editorShell.match(/\$\{vibodeTypographyVariables\}/g) ?? []).length, 1);
+  const editorHeaderStart = editorShell.indexOf(
+    '<header className="flex h-12 shrink-0 items-center justify-between border-b border-line bg-canvas px-4 text-ink">',
+  );
+  const editorHeader = editorShell.slice(editorHeaderStart, editorShell.indexOf("</header>", editorHeaderStart));
+  assert.equal((editorHeader.match(/type-button-compact/g) ?? []).length, 6);
+  assert.doesNotMatch(editorHeader, /type-button(?!-compact)|type-hero|type-page-heading/);
+  const workflowStart = editorShell.indexOf('data-editor-right-panel-surface="workflow"');
+  const versionsHeading = '<div className="type-section-heading">Versions</div>';
+  const workflowRegion = editorShell.slice(workflowStart, editorShell.indexOf(versionsHeading, workflowStart));
+  const versionsShelf = editorShell.slice(
+    editorShell.indexOf(versionsHeading),
+    editorShell.indexOf('id="versions-panel-body"', editorShell.indexOf(versionsHeading)),
+  );
+  assert.equal((workflowRegion.match(/type-button(?!-compact)/g) ?? []).length, 3);
+  assert.equal((workflowRegion.match(/type-section-heading/g) ?? []).length, 1);
+  assert.equal((versionsShelf.match(/type-button-compact/g) ?? []).length, 3);
+  assert.doesNotMatch(versionsShelf, /type-button(?!-compact)/);
+  assert.doesNotMatch(
+    editorShell
+      .replace('import { vibodeTypographyVariables } from "@/lib/typography/fonts";\n', "")
+      .replace("${vibodeTypographyVariables}", "")
+      .replace(editorHeader, "")
+      .replace(workflowRegion, "")
+      .replace(versionsShelf, ""),
+    /lib\/typography\/fonts|vibodeTypographyVariables|type-hero|type-button|type-page-heading|type-card-title|type-section-heading|type-dialog-heading|VibodeIconButton|<VibodeButton/,
+  );
+  assert.match(editorShell, /import \{ vibodeButtonClassName \} from "@\/components\/ui\/VibodeButton";/);
+  assert.doesNotMatch(
+    editorShell.replace('import { vibodeButtonClassName } from "@/components/ui/VibodeButton";', ""),
+    /VibodeButton/,
+  );
   const header = readFileSync("components/my-rooms/MyRoomsHeader.tsx", "utf8");
   assert.doesNotMatch(header, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|type-hero|tracking-tight|text-2xl/);
   assert.match(header, /type-page-heading/);
   assert.match(header, /className="type-button"/);
+  const furnitureHeader = readFileSync("components/my-furniture/MyFurnitureHeader.tsx", "utf8");
+  assert.doesNotMatch(furnitureHeader, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|tracking-tight|text-2xl/);
+  assert.match(furnitureHeader, /type-page-heading/);
+  assert.match(furnitureHeader, /className=\{`\$\{vibodeButtonClassName\(\{ variant: "outline", size: "standard" \}\)\} type-button`\}/);
 
   const approved = [
     ["brand/fonts/quicksand/Quicksand-Medium.woff2", "678e86bb1936ba2fc522204f574b9f7e694efabcc044183369ca62cad03f8591"],
@@ -516,8 +575,6 @@ test("My Rooms adopts approved typography roles without leaving its route", asyn
     "components/auth/SignOutButton.tsx",
     "components/tokens/TokenBalanceBadge.tsx",
     "components/tokens/TokenStatusNotice.tsx",
-    "components/my-furniture/MyFurnitureHeader.tsx",
-    "app/editor/page.tsx",
     "app/layout.tsx",
   ]) {
     const source = readFileSync(shared, "utf8");

@@ -6,6 +6,7 @@ import { FurnitureGeneratorPanel } from "@/components/stage/FurnitureGeneratorPa
 import { FurnitureGlbPreviewModal } from "@/components/stage/FurnitureGlbPreviewModal";
 import { PersonalFurniturePreview } from "@/components/stage/PersonalFurniturePreview";
 import { useStageEditor } from "@/components/stage/StageEditorContext";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import {
   closedPreviewModal,
   closeGlbPreview,
@@ -18,7 +19,9 @@ import { putPersonalGlbToSignedUrl } from "@/lib/vibode-furniture/upload-client"
 import { getSupabaseBrowserAccessToken } from "@/lib/supabaseBrowser";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const FIELD =
+  `type-input w-full rounded-md border border-line bg-canvas px-2.5 py-1.5 text-ink outline-none placeholder:text-ink-secondary/70 ${FOCUS}`;
 
 export function StageMyFurniturePanel({
   placementOpen,
@@ -192,11 +195,11 @@ export function StageMyFurniturePanel({
             role="tab"
             aria-selected={stage.furnitureSubmode === id}
             onClick={() => stage.setFurnitureSubmode(id)}
-            className={`rounded-md px-2 py-1 text-[11px] ${FOCUS} ${
-              stage.furnitureSubmode === id
-                ? "bg-neutral-800 text-neutral-100"
-                : "text-neutral-400 hover:text-neutral-200"
-            }`}
+            className={`${vibodeButtonClassName({
+              variant: "outline",
+              size: "compact",
+              selected: stage.furnitureSubmode === id,
+            })} type-button-compact`}
           >
             {label}
           </button>
@@ -217,7 +220,7 @@ export function StageMyFurniturePanel({
               placeholder="Name this model"
               maxLength={80}
               aria-label="Furniture name"
-              className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-100 outline-none placeholder:text-neutral-600 focus:border-neutral-500"
+              className={FIELD}
             />
             <input
               value={category}
@@ -225,7 +228,7 @@ export function StageMyFurniturePanel({
               placeholder="Category (optional)"
               maxLength={40}
               aria-label="Furniture category"
-              className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-100 outline-none placeholder:text-neutral-600 focus:border-neutral-500"
+              className={FIELD}
             />
             <input
               key={fileInputKey}
@@ -233,30 +236,30 @@ export function StageMyFurniturePanel({
               accept=".glb,model/gltf-binary"
               aria-label="Upload GLB"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="block w-full text-[11px] text-neutral-400 file:mr-2 file:rounded-md file:border file:border-neutral-700 file:bg-neutral-900 file:px-2 file:py-1 file:text-xs file:text-neutral-200"
+              className={`type-supporting block w-full text-ink-secondary file:mr-2 file:rounded-[8px] file:border file:border-ink-secondary file:bg-canvas file:px-2 file:py-1 file:text-ink-secondary ${FOCUS}`}
             />
             <button
               type="submit"
               disabled={uploading}
-              className={`rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100 ${FOCUS}`}
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
             >
               {uploading ? "Uploading…" : "Upload GLB"}
             </button>
             {progress != null ? (
-              <div className="text-[11px] text-neutral-400" aria-live="polite">
+              <div className="type-supporting text-ink-secondary" aria-live="polite">
                 Upload progress {progress}%
               </div>
             ) : null}
           </form>
 
-          {error ? <div className="mt-2 text-[11px] text-amber-200">{error}</div> : null}
-          {message ? <div className="mt-2 text-[11px] text-emerald-200">{message}</div> : null}
+          {error ? <div className="type-supporting mt-2 text-amber-800">{error}</div> : null}
+          {message ? <div className="type-supporting mt-2 text-ink-secondary">{message}</div> : null}
 
           <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
             {loading ? (
-              <div className="py-8 text-center text-xs text-neutral-500">Loading your furniture…</div>
+              <div className="type-supporting py-8 text-center text-ink-secondary">Loading your furniture…</div>
             ) : items.length === 0 ? (
-              <div className="py-8 text-center text-xs leading-5 text-neutral-500">
+              <div className="type-supporting py-8 text-center text-ink-secondary">
                 No personal models yet. Upload a GLB to place it in any of your rooms.
               </div>
             ) : (
@@ -264,10 +267,10 @@ export function StageMyFurniturePanel({
                 {items.map((item) => {
                   const key = `personal::${item.assetId}`;
                   return (
-                    <article key={item.assetId} className="rounded-md border border-neutral-800 p-2">
+                    <article key={item.assetId} className="rounded-lg border border-line bg-canvas-warm p-2">
                       <PersonalFurniturePreview url={item.previewUrl} label={item.displayName} />
-                      <div className="mt-2 text-xs text-neutral-100">{item.displayName}</div>
-                      <div className="mt-0.5 text-[10px] text-neutral-500">
+                      <div className="type-supporting mt-2 break-words text-ink">{item.displayName}</div>
+                      <div className="type-supporting mt-0.5 text-ink-secondary">
                         {[
                           item.category,
                           `${item.widthM.toFixed(2)} × ${item.depthM.toFixed(2)} × ${item.heightM.toFixed(2)} m`,
@@ -293,7 +296,7 @@ export function StageMyFurniturePanel({
                               },
                             });
                           }}
-                          className={`rounded-md border border-neutral-800 px-2 py-1 text-[11px] text-neutral-300 ${FOCUS}`}
+                          className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                         >
                           Preview
                         </button>
@@ -302,20 +305,20 @@ export function StageMyFurniturePanel({
                           disabled={!placementOpen || stage.addPendingKey === key}
                           title={placementOpen ? undefined : "Placement is paused during inspection."}
                           onClick={() => stage.addPersonalAssetToRoom(item.assetId)}
-                          className={`rounded-md border border-neutral-700 px-2 py-1 text-[11px] text-neutral-100 ${FOCUS}`}
+                          className={`${vibodeButtonClassName({ variant: "secondary", size: "compact" })} type-button-compact`}
                         >
                           {stage.addPendingKey === key ? "Placing…" : "Place"}
                         </button>
                         <button
                           type="button"
                           onClick={() => void archive(item.assetId)}
-                          className={`rounded-md border border-neutral-800 px-2 py-1 text-[11px] text-neutral-400 ${FOCUS}`}
+                          className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                         >
                           Archive
                         </button>
                       </div>
                       {stage.addErrorKey === key && stage.addError ? (
-                        <div className="mt-1 text-[11px] text-amber-200">{stage.addError}</div>
+                        <div className="type-supporting mt-1 text-amber-800">{stage.addError}</div>
                       ) : null}
                     </article>
                   );

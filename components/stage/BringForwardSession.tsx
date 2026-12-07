@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { BringForwardSelection } from "@/components/stage/BringForwardSelection";
 import { useRemoveAlignment } from "@/components/stage/RemoveAlignmentSession";
 import { removeAlignmentArtifactPath } from "@/lib/vibode-stage/remove-alignment";
@@ -51,8 +52,12 @@ import {
 import { requestBringForwardSave, requestStoredBringForwardScan } from "@/lib/vibode-stage/bring-forward-store";
 import type { RemoveObjectUiIdentity } from "@/lib/vibode-stage/remove-object-ui";
 
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+function bringForwardChromeClass(
+  variant: "outline" | "secondary",
+  className?: string,
+): string {
+  return `${vibodeButtonClassName({ variant, size: "compact", className })} type-button-compact`;
+}
 
 type VerifiedOriginal = Readonly<{
   key: string;
@@ -521,13 +526,12 @@ export function BringForwardControl() {
           if (forward.editing) forward.cancel();
           else forward.enter();
         }}
-        className={`rounded-md border px-2.5 py-1 text-xs whitespace-nowrap ${FOCUS} ${
-          disabled
-            ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-            : forward.editing
-              ? "border-neutral-500 bg-neutral-800 text-neutral-100"
-              : "border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800"
-        }`}
+        className={`${vibodeButtonClassName({
+          variant: "outline",
+          size: "compact",
+          selected: forward.editing,
+          className: "whitespace-nowrap",
+        })} type-button-compact`}
       >
         Bring Forward
       </button>
@@ -536,23 +540,23 @@ export function BringForwardControl() {
           role="region"
           aria-label="Bring Forward"
           data-bring-forward="panel"
-          className="absolute right-0 top-full z-50 mt-1 w-80 max-w-[calc(100vw-1.5rem)] rounded-md border border-neutral-700 bg-neutral-950 text-neutral-200 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-1 w-80 max-w-[calc(100vw-1.5rem)] rounded-md border border-line bg-canvas text-ink shadow-lg"
         >
           <p
-            className="p-3 text-[11px] leading-relaxed text-neutral-300"
+            className={`type-supporting p-3 ${forward.error ? "text-danger" : "text-ink"}`}
             role={forward.error || forward.display === "hide" || forward.status === BRING_FORWARD_SAVE_MESSAGE || forward.status === BRING_FORWARD_RESTORE_MESSAGE ? "alert" : "status"}
             data-bring-forward="status"
           >
             {forward.status}
           </p>
-          <div className="border-t border-neutral-800 p-3">
+          <div className="border-t border-line bg-canvas-warm p-3">
             <button
               type="button"
               data-bring-forward="done"
               disabled={forward.saving}
               aria-busy={forward.saving}
               onClick={forward.done}
-              className={`rounded-md border border-neutral-200 bg-neutral-100 px-2 py-1 text-[11px] text-neutral-950 hover:bg-white ${FOCUS}`}
+              className={bringForwardChromeClass("secondary")}
             >
               Done
             </button>
@@ -560,7 +564,7 @@ export function BringForwardControl() {
               type="button"
               data-bring-forward="cancel"
               onClick={forward.cancel}
-              className={`mt-2 ml-1 rounded-md border border-neutral-700 px-2 py-1 text-[11px] text-neutral-300 hover:bg-neutral-800 ${FOCUS}`}
+              className={bringForwardChromeClass("outline", "mt-2 ml-1")}
             >
               Cancel
             </button>

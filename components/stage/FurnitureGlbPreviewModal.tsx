@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
+
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import * as THREE from "three";
 
 import { CandidateCalibrationForm } from "@/components/stage/CandidateCalibrationForm";
@@ -52,11 +54,6 @@ import {
 } from "@/lib/vibode-furniture/generator/preview";
 import type { ModelAxisScale } from "@/lib/afc-v2-runtime/model-axis-scale";
 import type { ModelDimensions } from "@/lib/vibode-stage/model-dimensions";
-
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
-
-const BUTTON = `rounded-md border px-2.5 py-1.5 text-xs ${FOCUS}`;
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), canvas[tabindex]';
 
@@ -265,6 +262,20 @@ export function FurnitureGlbPreviewDialog({
   const [savedDimensions, setSavedDimensions] = useState<ModelDimensions | null>(libraryDimensions);
   const [dimensionNotice, setDimensionNotice] = useState<string | null>(null);
   const [dimensionSaving, setDimensionSaving] = useState(false);
+  const [portalFonts, setPortalFonts] = useState("");
+  useLayoutEffect(() => {
+    let cancelled = false;
+    void import("@/lib/typography/fonts")
+      .then((fonts) => {
+        if (!cancelled) setPortalFonts(fonts.vibodeTypographyVariables);
+      })
+      .catch(() => {
+        if (!cancelled) setPortalFonts("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const submitGate = useRef({ pending: false });
   const onPreviewScaleRef = useRef(onPreviewScale);
   onPreviewScaleRef.current = onPreviewScale;
@@ -408,7 +419,7 @@ export function FurnitureGlbPreviewDialog({
   };
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/75 p-3 sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/40 p-3 sm:p-6"
       onPointerDown={(event) => {
         event.stopPropagation();
         if (event.target === event.currentTarget) onBackdrop?.();
@@ -429,19 +440,19 @@ export function FurnitureGlbPreviewDialog({
         data-preview-kind={request.kind}
         data-preview-phase={phase.status}
         data-save-enabled={saveEnabled ? "true" : "false"}
-        className="flex h-[min(820px,calc(100vh-1.5rem))] w-[min(1080px,calc(100vw-1.5rem))] max-w-full flex-col overflow-hidden rounded-lg border border-neutral-700 bg-neutral-950 shadow-xl"
+        className={`${portalFonts} flex h-[min(820px,calc(100vh-1.5rem))] w-[min(1080px,calc(100vw-1.5rem))] max-w-full flex-col overflow-hidden rounded-lg border border-line bg-canvas text-ink shadow-xl`}
       >
-        <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-neutral-800 px-4 py-3">
+        <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-line bg-canvas-warm px-4 py-3">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-sm font-medium text-neutral-100">{copy.title}</h2>
-            <p className="mt-1 text-xs leading-5 text-neutral-400">{copy.detail}</p>
+            <h2 id={titleId} className="type-dialog-heading text-ink">{copy.title}</h2>
+            <p className="type-supporting mt-1 text-ink-secondary">{copy.detail}</p>
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={!ready}
               onClick={onReset}
-              className={`${BUTTON} border-neutral-700 text-neutral-200 disabled:cursor-not-allowed disabled:text-neutral-600`}
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
             >
               Reset camera
             </button>
@@ -449,7 +460,7 @@ export function FurnitureGlbPreviewDialog({
               ref={closeRef}
               type="button"
               onClick={onClose}
-              className={`${BUTTON} border-neutral-500 bg-neutral-800 text-neutral-100`}
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
             >
               Close
             </button>
@@ -473,8 +484,8 @@ export function FurnitureGlbPreviewDialog({
             </div>
           ) : null}
         </div>
-        <div data-preview-scroll className="max-h-[46%] shrink-0 overflow-y-auto border-t border-neutral-800 px-4 py-3">
-          <p className="text-xs text-neutral-200" data-preview-dimensions={bounds || shownDimensions ? "ready" : "pending"}>
+        <div data-preview-scroll className="max-h-[46%] shrink-0 overflow-y-auto border-t border-line bg-canvas px-4 py-3">
+          <p className="type-supporting text-ink" data-preview-dimensions={bounds || shownDimensions ? "ready" : "pending"}>
             {shownDimensions
               ? formatFurnitureDimensions(shownDimensions)
               : bounds
@@ -491,7 +502,7 @@ export function FurnitureGlbPreviewDialog({
                 setDimensionDraft(next);
                 setDimensionEditing(true);
               }}
-              className={`${BUTTON} mt-3 border-neutral-500 bg-neutral-800 text-neutral-100`}
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact", className: "mt-3" })} type-button-compact`}
             >
               Edit dimensions
             </button>
@@ -522,7 +533,7 @@ export function FurnitureGlbPreviewDialog({
               }}
             />
           ) : null}
-          <p className="mt-1 text-[11px] leading-5 text-neutral-500">
+          <p className="type-supporting mt-1 text-ink-secondary">
             Drag to orbit. Scroll to zoom. Arrow keys orbit when the view is focused.
           </p>
           {save.available && calibration ? (
@@ -554,7 +565,7 @@ export function FurnitureGlbPreviewDialog({
             </div>
           ) : null}
           {save.shown && !save.available ? (
-            <p className="mt-2 text-[11px] text-neutral-500">{save.reason}</p>
+            <p className="type-supporting mt-2 text-ink-secondary">{save.reason}</p>
           ) : null}
         </div>
       </div>

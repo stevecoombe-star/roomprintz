@@ -998,7 +998,8 @@ test("PI-5G4b reuses the G4a Partner Asset picker and rejects unready/foreign As
     DEMO_FURNITURE_PARTNER_ID,
   );
   assert.equal(reused.ok, true);
-  assert.match(source("app/partner/catalog/drafts/[draftId]/page.tsx"), /listPartnerReadyAssetsForVariantCreate/);
+  assert.doesNotMatch(source("app/partner/catalog/drafts/[draftId]/page.tsx"), /listPartnerReadyAssetsForVariantCreate/);
+  assert.match(source("app/partner/catalog/drafts/[draftId]/page.tsx"), /commercialAssetOptions/);
   assert.match(source("app/partner/catalog/drafts/[draftId]/PartnerDraftWorkspaceClient.tsx"), /A ready 3D model is needed before a product can be saved here/);
   assert.doesNotMatch(PI5G4B_FILES.map((file) => source(file)).join("\n"), /writeGeneratedFurnitureAssetRegistry/);
 });
@@ -1073,7 +1074,7 @@ test("PI-5G4b publish selects v3 for Product create and keeps v1/v2 routing", as
   });
   assert.equal(published.status, 200, JSON.stringify(published.body));
   assert.equal((published.body as { status?: string }).status, "accepted");
-  assert.equal(opened.payloads[0]?.planVersion, 3);
+  assert.equal(opened.payloads[0]?.planVersion, 5);
   assert.ok(Array.isArray(opened.payloads[0]?.productCreates));
   assert.ok(Array.isArray(opened.payloads[0]?.variantCreates));
   assert.deepEqual(opened.payloads[0]?.collectionCreates, []);
@@ -1089,7 +1090,7 @@ test("PI-5G4b publish selects v3 for Product create and keeps v1/v2 routing", as
   const audit = opened.audit.rows.find((row) => row.status === "accepted");
   assert.ok(audit);
   const plan = audit?.plan as { planVersion?: number; productCreates?: unknown[]; variantCreates?: unknown[] };
-  assert.equal(plan.planVersion, 3);
+  assert.equal(plan.planVersion, 5);
   assert.ok(Array.isArray(plan.productCreates));
   assert.ok(Array.isArray(plan.variantCreates));
 
@@ -1184,8 +1185,10 @@ test("PI-5G4b publish selects v3 for Product create and keeps v1/v2 routing", as
     reloadCatalog: async () => loadOf(variantLive.catalog),
   });
   assert.equal(variantOnly.status, 200, JSON.stringify(variantOnly.body));
-  assert.equal(variantCaptured.payloads[0]?.planVersion, 2);
-  assert.equal(variantCaptured.payloads[0]?.productCreates, undefined);
+  assert.equal(variantCaptured.payloads[0]?.planVersion, 5);
+  assert.deepEqual(variantCaptured.payloads[0]?.productCreates, []);
+  const variantCreates = variantCaptured.payloads[0]?.variantCreates;
+  assert.equal(Array.isArray(variantCreates) && variantCreates.length > 0, true);
 
   const mixedStore = createMemoryPartnerDraftStore();
   const mixedAudit = createMemoryPartnerPublishAuditStore();
@@ -1224,7 +1227,7 @@ test("PI-5G4b publish selects v3 for Product create and keeps v1/v2 routing", as
     reloadCatalog: async () => loadOf(mixedLive.catalog),
   });
   assert.equal(mixed.status, 200, JSON.stringify(mixed.body));
-  assert.equal(mixedCaptured.payloads[0]?.planVersion, 3);
+  assert.equal(mixedCaptured.payloads[0]?.planVersion, 5);
   assert.ok(Array.isArray(mixedCaptured.payloads[0]?.productUpdates));
   assert.ok(Array.isArray(mixedCaptured.payloads[0]?.productCreates));
 });

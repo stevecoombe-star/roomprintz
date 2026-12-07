@@ -24,8 +24,8 @@ type MyFurnitureFoldersBarProps = {
 
 function pillClass(active: boolean): string {
   return active
-    ? "border-slate-200 bg-slate-100 text-slate-900"
-    : "border-slate-700 bg-slate-900/40 text-slate-200 hover:border-slate-500";
+    ? "border-ink-secondary bg-canvas-warm text-ink"
+    : "border-line bg-canvas-warm text-ink hover:border-ink";
 }
 
 export function MyFurnitureFoldersBar({
@@ -45,7 +45,7 @@ export function MyFurnitureFoldersBar({
     : null;
 
   return (
-    <section className="mt-3 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
+    <section className="mt-3 rounded-xl border border-line bg-canvas-warm p-3">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -81,7 +81,7 @@ export function MyFurnitureFoldersBar({
           type="button"
           disabled={disabled}
           onClick={onCreateFolder}
-          className="rounded-full border border-slate-700 px-3 py-1.5 text-xs text-slate-200 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+          className="rounded-full border border-line px-3 py-1.5 text-xs text-ink transition hover:border-ink hover:text-ink disabled:opacity-50"
         >
           + New Folder
         </button>
@@ -89,13 +89,13 @@ export function MyFurnitureFoldersBar({
 
       {selectedFolder ? (
         <div className="mt-3 flex items-center gap-2 text-xs">
-          <span className="text-slate-400">Selected folder:</span>
-          <span className="text-slate-200">{selectedFolder.name}</span>
+          <span className="text-ink-secondary">Selected folder:</span>
+          <span className="text-ink">{selectedFolder.name}</span>
           <button
             type="button"
             disabled={disabled}
             onClick={() => onRenameFolder(selectedFolder)}
-            className="rounded-md border border-slate-700 px-2 py-1 text-slate-200 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className="rounded-md border border-line px-2 py-1 text-ink transition hover:border-ink hover:text-ink disabled:opacity-50"
           >
             Rename
           </button>
@@ -103,7 +103,7 @@ export function MyFurnitureFoldersBar({
             type="button"
             disabled={disabled}
             onClick={() => onDeleteFolder(selectedFolder)}
-            className="rounded-md border border-rose-500/40 px-2 py-1 text-rose-200 transition hover:border-rose-400/70 hover:text-rose-100 disabled:opacity-50"
+            className="type-supporting rounded-md border border-danger px-2 py-1 text-danger transition hover:bg-danger/10 disabled:opacity-50"
           >
             Delete
           </button>

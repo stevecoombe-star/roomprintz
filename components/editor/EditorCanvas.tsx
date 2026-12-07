@@ -18,6 +18,7 @@ import useImage from "use-image";
 import { useEditorStore, type FurnitureNode } from "@/stores/editorStore";
 import { MOCK_COLLECTIONS } from "@/data/mockCollections";
 import { computeOverlappingNodeIds } from "@/lib/collisionV1";
+import { EDITOR_RETAIL_CANVAS_MATTE } from "@/lib/editor/retail-canvas-matte";
 
 type DragFurniturePayload = {
   skuId: string;
@@ -297,6 +298,7 @@ function findSkuById(skuId: string) {
 
 export function EditorCanvas({
   className,
+  canvasMatte = "legacy",
   onRequestSwap,
   pasteToPlaceMenuState = null,
   onOpenPasteToPlaceMenu,
@@ -361,6 +363,7 @@ export function EditorCanvas({
   onRemoveRemoveModeManualMarker,
 }: {
   className?: string;
+  canvasMatte?: "legacy" | "retail";
   onRequestSwap?: (id: string) => void;
   pasteToPlaceMenuState?: PasteToPlaceMenuState;
   onOpenPasteToPlaceMenu?: (state: NonNullable<PasteToPlaceMenuState>) => void;
@@ -1446,7 +1449,12 @@ export function EditorCanvas({
       <div ref={outerShellRef} className="relative h-full w-full">
         <div
           ref={containerRef}
-          className="absolute inset-0 overflow-hidden bg-neutral-950"
+          data-editor-canvas-matte={canvasMatte}
+          className={
+            canvasMatte === "retail"
+              ? "absolute inset-0 overflow-hidden bg-canvas-warm"
+              : "absolute inset-0 overflow-hidden bg-neutral-950"
+          }
           onDragOver={(e) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = "copy";
@@ -1522,12 +1530,22 @@ export function EditorCanvas({
                 finalImageReady ? "opacity-0" : "opacity-100"
               }`}
             >
-              <div className="absolute inset-0 bg-neutral-900" />
+              <div
+                className={
+                  canvasMatte === "retail"
+                    ? "absolute inset-0 bg-canvas-warm"
+                    : "absolute inset-0 bg-neutral-900"
+                }
+              />
               <div
                 className={
                   shouldUsePinnedPlaceholderShell
-                    ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-neutral-950"
-                    : "absolute inset-0 overflow-hidden bg-neutral-950"
+                    ? canvasMatte === "retail"
+                      ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-canvas-warm"
+                      : "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-neutral-950"
+                    : canvasMatte === "retail"
+                      ? "absolute inset-0 overflow-hidden bg-canvas-warm"
+                      : "absolute inset-0 overflow-hidden bg-neutral-950"
                 }
                 style={{
                   width: shouldUsePinnedPlaceholderShell ? pinnedPlaceholderFrameSize?.w : "100%",
@@ -1567,7 +1585,7 @@ export function EditorCanvas({
             y={0}
             width={stageSize.w}
             height={stageSize.h}
-            fill="#0a0a0a"
+            fill={canvasMatte === "retail" ? EDITOR_RETAIL_CANVAS_MATTE : "#0a0a0a"}
             listening={false}
           />
 

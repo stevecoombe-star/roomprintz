@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { MyFurnitureFolder } from "@/components/my-furniture/MyFurnitureFoldersBar";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 
 type MyFurnitureMoveToFolderDialogProps = {
   isOpen: boolean;
@@ -73,7 +74,7 @@ export function MyFurnitureMoveToFolderDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSubmitting && !isCreatingFolder) {
           onClose();
@@ -83,11 +84,11 @@ export function MyFurnitureMoveToFolderDialog({
       aria-modal="true"
       aria-label="Move to Folder"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-950 p-4 shadow-2xl">
-        <h2 className="text-lg font-semibold text-slate-100">Move to Folder</h2>
-        <p className="mt-1 text-xs text-slate-400">{moveLabel}</p>
+      <div className="w-full max-w-md rounded-2xl border border-line bg-canvas p-4 shadow-2xl">
+        <h2 className="type-dialog-heading text-ink">Move to Folder</h2>
+        <p className="mt-1 type-supporting text-ink-secondary">{moveLabel}</p>
 
-        <label className="mt-4 block text-xs text-slate-400" htmlFor="move-folder-select">
+        <label className="mt-4 block type-supporting text-ink-secondary" htmlFor="move-folder-select">
           Target folder
         </label>
         <select
@@ -95,7 +96,7 @@ export function MyFurnitureMoveToFolderDialog({
           value={selectedFolderId}
           disabled={isSubmitting || isCreatingFolder}
           onChange={(event) => setSelectedFolderId(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-slate-500 disabled:opacity-50"
+          className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-ink-secondary disabled:opacity-50"
         >
           <option value="">Unfiled</option>
           {folders.map((folder) => (
@@ -106,37 +107,37 @@ export function MyFurnitureMoveToFolderDialog({
         </select>
 
         {canCreateFolder ? (
-          <div className="mt-3 rounded-lg border border-slate-800 bg-slate-900/40 p-3">
-            <p className="text-xs text-slate-400">Create folder</p>
+          <div className="mt-3 rounded-lg border border-line bg-canvas-warm p-3">
+            <p className="type-supporting text-ink-secondary">Create folder</p>
             <div className="mt-2 flex items-center gap-2">
               <input
                 value={newFolderName}
                 onChange={(event) => setNewFolderName(event.target.value)}
                 disabled={isSubmitting || isCreatingFolder}
                 placeholder="Folder name"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none transition focus:border-slate-500 disabled:opacity-50"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none transition focus:border-ink-secondary disabled:opacity-50"
               />
               <button
                 type="button"
                 disabled={isSubmitting || isCreatingFolder}
                 onClick={() => void handleCreateFolderInline()}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+                className={`${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`}
               >
                 {isCreatingFolder ? "Creating..." : "Create"}
               </button>
             </div>
-            {createError ? <p className="mt-2 text-xs text-rose-300">{createError}</p> : null}
+            {createError ? <p className="mt-2 text-xs text-danger">{createError}</p> : null}
           </div>
         ) : null}
 
-        {error ? <p className="mt-3 text-xs text-rose-300">{error}</p> : null}
+        {error ? <p className="mt-3 text-xs text-danger">{error}</p> : null}
 
         <div className="mt-4 flex items-center gap-2">
           <button
             type="button"
             disabled={isSubmitting || isCreatingFolder}
             onClick={() => void onSubmit(selectedFolderId || null)}
-            className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-900 transition hover:bg-white disabled:opacity-50"
+            className={`${vibodeButtonClassName({ variant: "secondary", size: "standard" })} type-button`}
           >
             {isSubmitting ? "Moving..." : "Move"}
           </button>
@@ -144,7 +145,7 @@ export function MyFurnitureMoveToFolderDialog({
             type="button"
             disabled={isSubmitting || isCreatingFolder}
             onClick={onClose}
-            className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className={`${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`}
           >
             Cancel
           </button>

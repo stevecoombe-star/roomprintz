@@ -1,6 +1,7 @@
 "use client";
 
 import { useStageEditor } from "@/components/stage/StageEditorContext";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import {
   buildStageSummary,
   formatEstimatedTotal,
@@ -8,9 +9,6 @@ import {
   summaryItemCountLabel,
 } from "@/lib/vibode-stage/summary";
 import { STAGE_SUMMARY_WIDTH_PX } from "@/lib/vibode-stage/types";
-
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
 
 export function StageSummaryDrawer() {
   const stage = useStageEditor();
@@ -23,7 +21,7 @@ export function StageSummaryDrawer() {
 
   return (
     <aside
-      className={`flex h-full shrink-0 flex-col overflow-hidden border-l border-neutral-800 bg-neutral-950/95 transition-[width] duration-200 ${
+      className={`flex h-full shrink-0 flex-col overflow-hidden border-l border-line bg-canvas text-ink transition-[width] duration-200 ${
         stage.summaryOpen ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       style={{ width: stage.summaryOpen ? STAGE_SUMMARY_WIDTH_PX : 0 }}
@@ -32,22 +30,26 @@ export function StageSummaryDrawer() {
     >
       <div className="flex min-h-0 w-[340px] flex-1 flex-col">
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="text-sm font-medium text-neutral-100">Summary</div>
+          <div className="type-section-heading text-ink">Summary</div>
           <button
             type="button"
             aria-label="Close summary"
             onClick={stage.closeSummary}
-            className={`rounded-md px-1.5 py-0.5 text-neutral-400 hover:text-neutral-100 ${FOCUS}`}
+            className={vibodeButtonClassName({
+              variant: "outline",
+              size: "compact",
+              iconOnly: true,
+            })}
           >
             ×
           </button>
         </div>
-        <div className="px-4 text-xs text-neutral-400">
+        <div className="type-supporting px-4 text-ink-secondary">
           {summaryItemCountLabel(summary.itemCount)}
         </div>
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-4 pb-3">
           {summary.lines.length === 0 ? (
-            <div className="py-8 text-xs text-neutral-500">
+            <div className="type-supporting py-8 text-ink-secondary">
               Nothing placed in this version yet.
             </div>
           ) : (
@@ -55,24 +57,24 @@ export function StageSummaryDrawer() {
               {summary.lines.map((line) => (
                 <li
                   key={line.key}
-                  className="flex gap-3 border-b border-neutral-800/80 pb-3"
+                  className="flex gap-3 border-b border-line pb-3"
                   data-stage-summary-line={line.key}
                 >
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-neutral-800">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-canvas-warm">
                     {line.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- summary thumbs follow catalog sources
                       <img src={line.imageUrl} alt="" className="h-full w-full object-cover" />
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[10px] uppercase tracking-wide text-neutral-500">
+                    <div className="truncate text-[10px] uppercase tracking-wide text-ink-secondary">
                       {line.brand}
                     </div>
-                    <div className="truncate text-xs text-neutral-100">{line.name}</div>
+                    <div className="type-supporting truncate text-ink">{line.name}</div>
                     {line.variantLabel ? (
-                      <div className="truncate text-[11px] text-neutral-500">{line.variantLabel}</div>
+                      <div className="truncate text-[11px] text-ink-secondary">{line.variantLabel}</div>
                     ) : null}
-                    <div className="mt-0.5 text-xs text-neutral-300">
+                    <div className="type-numeric-compact mt-0.5 text-ink">
                       {formatSummaryQuantityPrice(line.unitPrice, line.currency, line.quantity)}
                     </div>
                   </div>
@@ -81,21 +83,21 @@ export function StageSummaryDrawer() {
             </ul>
           )}
         </div>
-        <div className="sticky bottom-0 border-t border-neutral-800 bg-neutral-950 px-4 py-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-neutral-400">Estimated total</span>
-            <span className="text-neutral-100">
+        <div className="sticky bottom-0 border-t border-line bg-canvas px-4 py-3">
+          <div className="flex items-center justify-between">
+            <span className="type-supporting text-ink-secondary">Estimated total</span>
+            <span className="type-numeric-compact text-ink">
               {formatEstimatedTotal(summary.estimatedTotal, summary.currency)}
             </span>
           </div>
           <button
             type="button"
             disabled={!summary.shoppable}
-            className={`mt-3 w-full rounded-md border px-3 py-2 text-xs ${FOCUS} ${
-              summary.shoppable
-                ? "border-neutral-600 bg-neutral-100 text-neutral-950 hover:bg-white"
-                : "border-neutral-800 bg-neutral-950 text-neutral-600"
-            }`}
+            className={`${vibodeButtonClassName({
+              variant: "outline",
+              size: "standard",
+              className: "mt-3 w-full",
+            })} type-button`}
           >
             Shop This Room
           </button>

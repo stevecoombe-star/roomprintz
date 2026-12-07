@@ -16,6 +16,9 @@ import {
   type MyFurniturePickerMode,
 } from "@/components/editor/MyFurniturePicker";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { VibodeWordmark } from "@/components/brand/VibodeWordmark";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
+import { vibodeTypographyVariables } from "@/lib/typography/fonts";
 import { LatestFurnitureCollectionImportBanner } from "@/components/LatestFurnitureCollectionImportBanner";
 import { LatestFurnitureCollectionItemsPreview } from "@/components/LatestFurnitureCollectionItemsPreview";
 import { AfcIntegratedEditorViewport } from "@/components/afc-3d/AfcIntegratedEditorViewport";
@@ -792,6 +795,9 @@ const WORKFLOW_MODE_HELPER_COPY: Record<WorkflowMode, string> = {
   stage: "Place furniture",
   style: "Create the vibe",
 };
+const WORKFLOW_IDLE =
+  "border-line bg-canvas text-ink-secondary hover:bg-canvas-warm hover:text-ink";
+const WORKFLOW_DISABLED = "cursor-not-allowed border-line bg-canvas text-neutral-500";
 type PasteToPlaceStatus = "reading" | "preparing" | "placing";
 type Stage4Action =
   | "style_room"
@@ -11863,7 +11869,6 @@ function EditorPageInner() {
     const isSettingAsBaseImage = settingBaseImageVersionId === asset.id;
     const canFavourite = isVersionEligibleForFavourite(asset);
     const isFavourite = isVersionFavourited(asset);
-    const isTogglingFavourite = togglingFavouriteVersionId === asset.id;
     return (
       <div
         key={asset.id}
@@ -11877,8 +11882,8 @@ function EditorPageInner() {
           onClick={() => handleSelectVersion(asset)}
           className={`flex min-w-0 flex-1 items-center gap-2 rounded-md border p-1.5 text-left transition ${
             isActive
-              ? "border-neutral-600 bg-neutral-800 ring-1 ring-neutral-600/40"
-              : "border-neutral-800 bg-neutral-950 hover:bg-neutral-900"
+              ? "border-ink-secondary bg-canvas-warm ring-1 ring-ink-secondary/40"
+              : "border-line bg-canvas hover:bg-canvas-warm"
           }`}
         >
           <>
@@ -11891,11 +11896,11 @@ function EditorPageInner() {
             />
           </>
           <div className="min-w-0">
-            <div className="truncate text-xs text-neutral-100">
+            <div className="type-supporting truncate text-ink">
               {formatVersionTimestamp(asset.created_at)}
             </div>
-            <div className="truncate text-[11px] text-neutral-500">{secondaryText}</div>
-            {isBaseImage ? <div className="mt-0.5 text-[10px] text-sky-300">Base Image</div> : null}
+            <div className="type-supporting truncate text-ink-secondary">{secondaryText}</div>
+            {isBaseImage ? <div className="mt-0.5 text-[10px] text-sky-800">Base Image</div> : null}
           </div>
         </button>
         <div className="flex flex-none items-center gap-1">
@@ -11904,8 +11909,8 @@ function EditorPageInner() {
               type="button"
               className={`w-[68px] rounded-md border px-1.5 py-1 text-[10px] leading-tight text-center whitespace-normal transition ${
                 settingBaseImageVersionId
-                  ? "cursor-not-allowed border-neutral-900 bg-neutral-950 text-neutral-600"
-                  : "border-neutral-800 bg-neutral-950 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200"
+                  ? WORKFLOW_DISABLED
+                  : WORKFLOW_IDLE
               }`}
               disabled={Boolean(settingBaseImageVersionId)}
               onClick={() => {
@@ -11927,13 +11932,12 @@ function EditorPageInner() {
           {canFavourite ? (
             <button
               type="button"
-              className={`flex h-7 w-7 items-center justify-center rounded-md border transition ${
-                isTogglingFavourite
-                  ? "cursor-not-allowed border-neutral-900 bg-neutral-950 text-neutral-600"
-                  : isFavourite
-                    ? "border-pink-900/70 bg-pink-950/20 text-pink-200 hover:border-pink-800/80 hover:bg-pink-900/25"
-                    : "border-neutral-800 bg-neutral-950 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200"
-              }`}
+              className={vibodeButtonClassName({
+                variant: "outline",
+                size: "compact",
+                iconOnly: true,
+                selected: isFavourite,
+              })}
               disabled={Boolean(togglingFavouriteVersionId)}
               onClick={() => {
                 void handleToggleVersionFavourite(asset);
@@ -11961,11 +11965,11 @@ function EditorPageInner() {
           {canDeleteVersions ? (
             <button
               type="button"
-              className={`flex h-7 w-7 items-center justify-center rounded-md border transition ${
-                deletingVersionId
-                  ? "cursor-not-allowed border-red-950/60 bg-red-950/20 text-red-900/70"
-                  : "border-red-950/60 bg-red-950/10 text-red-300/80 hover:border-red-900/70 hover:bg-red-900/20 hover:text-red-200"
-              }`}
+              className={vibodeButtonClassName({
+                variant: "destructive",
+                size: "compact",
+                iconOnly: true,
+              })}
               disabled={Boolean(deletingVersionId)}
               onClick={() => handleRequestDeleteVersion(asset)}
               aria-label="Delete version"
@@ -12023,7 +12027,7 @@ function EditorPageInner() {
       <div key={keyName}>
         <button
           type="button"
-          className="flex w-full items-center justify-between rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-left transition hover:bg-neutral-900"
+          className="flex w-full items-center justify-between rounded-md border border-line bg-canvas px-2.5 py-1.5 text-left transition hover:bg-canvas-warm"
           aria-expanded={isExpanded}
           onClick={() =>
             setVersionShelfExpanded((prev) => ({
@@ -12033,11 +12037,11 @@ function EditorPageInner() {
           }
         >
           <div className="min-w-0">
-            <div className="text-[11px] uppercase tracking-wide text-neutral-400">
+            <div className="text-[11px] uppercase tracking-wide text-ink-secondary">
               {label} ({versionsInShelf.length})
             </div>
           </div>
-          <span className="ml-2 text-xs text-neutral-400">{isExpanded ? "▾" : "▸"}</span>
+          <span className="ml-2 text-xs text-ink-secondary">{isExpanded ? "▾" : "▸"}</span>
         </button>
         {isExpanded ? <div className="mt-1 space-y-1">{versionsInShelf.map(renderVersionRow)}</div> : null}
       </div>
@@ -12100,14 +12104,14 @@ function EditorPageInner() {
     : activeStageTokenCostLabel;
   const renderRemoveToolEntryPoint = (className = "mt-3") => (
     <div className={className}>
-      <div className="text-xs text-neutral-400">Remove</div>
+      <div className="text-xs text-ink-secondary">Remove</div>
       <div className="mt-2">
         <button
           type="button"
           disabled={isEditRunning || isRemoveModeReadingObjects || isSetGeometryPrewarming || isRemoveModeEnabled}
           className={`w-full rounded-md border px-2 py-1.5 text-xs ${
             isEditRunning || isRemoveModeReadingObjects || isSetGeometryPrewarming
-              ? "border-neutral-900 bg-neutral-950 text-neutral-500"
+              ? WORKFLOW_DISABLED
               : isRemoveModeEnabled
                 ? "border-sky-500/50 bg-sky-950/30 text-sky-200"
                 : "border-sky-500/70 bg-sky-950/40 text-sky-100 hover:bg-sky-900/50"
@@ -12125,10 +12129,10 @@ function EditorPageInner() {
               : "Engage Remove Mode"}
         </button>
         {isSetGeometryPrewarming ? (
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-neutral-500">
+          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-secondary">
             <span
               aria-hidden="true"
-              className="h-3 w-3 animate-spin rounded-full border border-neutral-500/30 border-t-neutral-200"
+              className="h-3 w-3 animate-spin rounded-full border border-ink-secondary/30 border-t-ink-secondary"
             />
             <span>Reading your room so Remove Mode is ready...</span>
           </div>
@@ -12139,8 +12143,8 @@ function EditorPageInner() {
             disabled={isRemoveModeReadingObjects}
             className={`mt-1 w-full rounded-md border px-2 py-1 text-[11px] ${
               isRemoveModeReadingObjects
-                ? "border-neutral-900 bg-neutral-950 text-neutral-500"
-                : "border-neutral-700 bg-neutral-900 text-neutral-300 hover:bg-neutral-800"
+                ? WORKFLOW_DISABLED
+                : WORKFLOW_IDLE
             }`}
             onClick={exitRemoveMode}
           >
@@ -12148,7 +12152,7 @@ function EditorPageInner() {
           </button>
         ) : null}
       </div>
-      <div className="mt-2 rounded-md border border-neutral-800 bg-neutral-950/70 px-2 py-1.5 text-[11px] text-neutral-400">
+      <div className="mt-2 rounded-md border border-line bg-canvas-warm px-2 py-1.5 text-[11px] text-ink-secondary">
         {!isRemoveModeEnabled ? (
           <div>Use Remove Mode to identify objects before marking them for cleanup.</div>
         ) : isRemoveModeReadingObjects ? (
@@ -12158,28 +12162,28 @@ function EditorPageInner() {
         ) : removeModeObjects.length > 0 ? (
           <>
             <div>Detected {removeModeObjects.length} removable objects.</div>
-            <div className="mt-0.5 text-neutral-500">Object selection canvas overlay coming next.</div>
+            <div className="mt-0.5 text-ink-secondary">Object selection canvas overlay coming next.</div>
           </>
         ) : (
           <div>No major objects detected. Manual remove markers will still be available in the next phase.</div>
         )}
         {isRemoveModeEnabled ? (
-          <div className="mt-1 text-neutral-500">
+          <div className="mt-1 text-ink-secondary">
             {formatRemoveModeMarkedCount(selectedRemoveObjectKeys.length)}
           </div>
         ) : null}
         {isRemoveModeEnabled ? (
-          <div className="mt-1 text-neutral-500">
+          <div className="mt-1 text-ink-secondary">
             {formatRemoveModeManualMarkerCount(removeModeManualMarkers.length)}
           </div>
         ) : null}
       </div>
       {isRemoveModeEnabled ? (
-        <div className="mt-2 rounded-md border border-neutral-800 bg-neutral-950/70 px-2 py-1.5">
-          <div className="mt-1 text-[11px] text-neutral-400">
+        <div className="mt-2 rounded-md border border-line bg-canvas-warm px-2 py-1.5">
+          <div className="mt-1 text-[11px] text-ink-secondary">
             Click Engage Remove Mode, then select detected objects or click the room to place remove markers.
           </div>
-          <div className="mt-1 text-[11px] text-neutral-500">
+          <div className="mt-1 text-[11px] text-ink-secondary">
             Drag labels or markers to refine targets before removing.
           </div>
         </div>
@@ -12201,8 +12205,8 @@ function EditorPageInner() {
               isOutOfTokens ||
               !workingImageUrl ||
               removeModeGuidanceManifestDraft.targetCount === 0
-                ? "border-neutral-900 bg-neutral-950 text-neutral-500"
-                : "border-neutral-700 bg-neutral-900 text-neutral-100 hover:bg-neutral-800"
+                ? WORKFLOW_DISABLED
+                : WORKFLOW_IDLE
             }`}
             onClick={() => {
               void removeSelectedWithGuidedRemoveMode();
@@ -12229,32 +12233,29 @@ function EditorPageInner() {
       viewportMode={viewportMode}
       onPublished={settleHarmonizePublication}
     />
-    <div className="fixed inset-0 z-0 flex min-h-0 flex-col overflow-hidden bg-neutral-950 text-neutral-100">
+    <div className={`scheme-light fixed inset-0 z-0 flex min-h-0 flex-col overflow-hidden bg-canvas-warm text-neutral-100 ${vibodeTypographyVariables}`}>
       {/* Top bar */}
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-800 px-4">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-line bg-canvas px-4 text-ink">
         <div className="flex items-center gap-3">
-          <Link
-            href="/my-rooms"
-            className="rounded-md border border-transparent px-2 py-1 text-xs text-neutral-400 transition hover:border-neutral-800 hover:bg-neutral-900 hover:text-neutral-200"
-          >
-            ← My Rooms
-          </Link>
-          <Link
-            href={myFurnitureHref}
-            className="rounded-md border border-transparent px-2 py-1 text-xs text-neutral-400 transition hover:border-neutral-800 hover:bg-neutral-900 hover:text-neutral-200"
-          >
-            My Furniture
-          </Link>
-          <div className="h-6 w-6 rounded bg-neutral-700" />
-          <div className="text-sm font-medium tracking-wide">Vibode Editor</div>
-          <div className="ml-2 rounded border border-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
-            V0
-          </div>
+            <Link
+              href="/my-rooms"
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
+            >
+              ← My Rooms
+            </Link>
+            <Link
+              href={myFurnitureHref}
+              className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
+            >
+              My Furniture
+            </Link>
+          <VibodeWordmark className="h-8 w-auto shrink-0 text-ink-secondary" />
+          <span className="sr-only">Editor</span>
         </div>
 
         <div className="flex items-center gap-2">
           {(queuedDeletes > 0 || queuedSwaps > 0) && (
-            <div className="mr-2 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs text-neutral-300">
+            <div className="mr-2 rounded-md border border-line bg-canvas px-3 py-1.5 text-xs text-ink-secondary">
               {queuedDeletes > 0
                 ? `${queuedDeletes} delete${queuedDeletes === 1 ? "" : "s"} queued`
                 : ""}
@@ -12290,30 +12291,35 @@ function EditorPageInner() {
             type="button"
             aria-pressed={isFurnitureLayerEnabled}
             onClick={toggleFurnitureLayer}
-            className={`rounded-md border px-2.5 py-1 text-xs transition ${
-              isFurnitureLayerEnabled
-                ? "border-blue-500/70 bg-blue-900/30 text-blue-100 hover:bg-blue-900/45"
-                : "border-neutral-700 bg-neutral-900 text-neutral-300 hover:bg-neutral-800"
-            }`}
+            className={`${vibodeButtonClassName({
+              variant: "outline",
+              size: "compact",
+              selected: isFurnitureLayerEnabled,
+            })} type-button-compact`}
           >
             Furniture Layer: {isFurnitureLayerEnabled ? "On" : "Off"}
           </button>
-          <TokenBalanceBadge className="border-neutral-700 bg-neutral-900 text-neutral-200" />
+          <TokenBalanceBadge
+            shellClassName="border-ink-secondary bg-canvas text-ink-secondary"
+            labelClassName="text-ink-secondary"
+            separatorClassName="mx-1 text-ink-secondary/70"
+            valueClassName="font-medium text-ink"
+          />
           <Link
             href="/billing"
             onClick={persistWorkspaceSnapshotForBillingNavigation}
-            className="rounded-md border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200 transition hover:bg-neutral-800"
+            className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
           >
             Top up tokens
           </Link>
-          <SignOutButton className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 transition hover:bg-neutral-800 disabled:opacity-50" />
+          <SignOutButton className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`} />
 
-          <div className="flex items-center gap-1.5 rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1.5">
-            <span className="text-xs text-neutral-400">Model</span>
+          <div className="flex items-center gap-1.5 rounded-md border border-line bg-canvas px-2 py-1.5">
+            <span className="text-xs text-ink-secondary">Model</span>
             <select
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value as VibodeModelVersion)}
-              className="rounded-md border border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-xs text-neutral-200 outline-none focus:border-neutral-500"
+              className="rounded-md border border-line bg-canvas px-1.5 py-0.5 text-xs text-ink outline-none focus:border-ink-secondary"
               title="Vibode model"
             >
               <option value={VIBODE_MODEL_NBP}>NBP</option>
@@ -12325,11 +12331,7 @@ function EditorPageInner() {
             type="button"
             disabled={!previewImageUrl || isDownloading}
             onClick={handleDownloadPreview}
-            className={`rounded-md border px-3 py-1.5 text-sm ${
-              !previewImageUrl || isDownloading
-                ? "border-neutral-800 bg-neutral-950 text-neutral-500"
-                : "border-neutral-700 bg-neutral-900 hover:bg-neutral-800"
-            }`}
+            className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
             title={!previewImageUrl ? "No preview image available" : "Download current preview"}
           >
             {isDownloading ? "Downloading…" : "Download"}
@@ -12338,8 +12340,8 @@ function EditorPageInner() {
         </div>
       </header>
 
-      <div className="shrink-0 border-b border-neutral-900 bg-neutral-950 px-4 py-2">
-        <LatestFurnitureCollectionImportBanner />
+      <div className="shrink-0 border-b border-line bg-canvas-warm px-4 py-2">
+        <LatestFurnitureCollectionImportBanner appearance="retail" />
         <div className="mt-2">
           <LatestFurnitureCollectionItemsPreview
             collapseSignal={partnerCollectionCollapseSignal}
@@ -12352,7 +12354,7 @@ function EditorPageInner() {
       {/* Main */}
       <div className="flex min-h-0 flex-1 w-full overflow-hidden">
         {/* Canvas area */}
-        <main className={`flex min-h-0 flex-1 overflow-hidden bg-neutral-950 ${viewportMode === "3d" ? "" : "items-center justify-center"}`}>
+        <main className={`flex min-h-0 flex-1 overflow-hidden bg-canvas-warm ${viewportMode === "3d" ? "" : "items-center justify-center"}`}>
           <StageEditorShell
             active={viewportMode === "3d"}
             roomId={editorRoomId}
@@ -12501,6 +12503,7 @@ function EditorPageInner() {
                   lockBackgroundImage={harmonizePresentation.lockBackground}
                   transformMode={runtimeTransformMode}
                   onTransformModeChange={setRuntimeTransformMode}
+                  viewportMatte="retail"
                 />
                 ) : (
                 <div
@@ -12513,6 +12516,7 @@ function EditorPageInner() {
               ) : (
               <div className="absolute inset-0" data-editor-viewport-renderer="canvas">
               <EditorCanvas
+                canvasMatte="retail"
                 key={scene.sceneId}
                 className={`absolute inset-0 transition-opacity duration-200 ease-out ${
                   isRoomHydrating || canvasPresentation.isHydratingRoom ? "opacity-95" : "opacity-100"
@@ -12769,13 +12773,13 @@ function EditorPageInner() {
 
         {showWorkflowRightPanel ? (
         <aside
-          className="flex h-full min-h-0 w-[340px] flex-col overflow-hidden border-l border-neutral-800 bg-neutral-950"
+          className="flex h-full min-h-0 w-[340px] flex-col overflow-hidden border-l border-line bg-canvas"
           data-editor-right-panel-surface="workflow"
         >
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="space-y-4 p-4">
             <div className="rounded-lg">
-              <div className="-mb-px flex items-end gap-1 px-2">
+              <div className="relative z-10 -mb-px flex items-end gap-1 px-2">
                 {(
                   [
                     { id: "set", label: getWorkflowStepDisplayLabel("set") },
@@ -12784,6 +12788,7 @@ function EditorPageInner() {
                   ] as const
                 ).map((mode) => {
                   const isActive = workflowMode === mode.id;
+                  const workflowTabConnected = isActive && panels.workflow;
                   return (
                     <button
                       key={mode.id}
@@ -12791,25 +12796,36 @@ function EditorPageInner() {
                       onClick={() => handleWorkflowTabClick(mode.id)}
                       onDoubleClick={handleWorkflowTabDoubleClick}
                       aria-pressed={isActive}
-                      className={`rounded-t-md border px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] transition ${
-                        isActive
-                          ? "border-neutral-700 border-b-neutral-900 bg-neutral-900 text-neutral-100"
-                          : "border-neutral-800 bg-neutral-950 text-neutral-500 hover:border-neutral-700 hover:bg-neutral-900 hover:text-neutral-200"
-                      }`}
+                      className={`${vibodeButtonClassName({
+                        variant: "outline",
+                        size: "compact",
+                        selected: isActive,
+                      })} type-button-compact`}
+                      style={
+                        workflowTabConnected
+                          ? {
+                              position: "relative",
+                              zIndex: 1,
+                              borderBottomColor: "var(--color-canvas)",
+                              borderBottomLeftRadius: 0,
+                              borderBottomRightRadius: 0,
+                            }
+                          : undefined
+                      }
                     >
                       {mode.label}
                     </button>
                   );
                 })}
               </div>
-              <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-3">
+              <div className="rounded-lg border border-line bg-canvas p-3 text-ink">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm font-medium">
+                  <div className="type-section-heading">
                     Workflow — {getWorkflowStepDisplayLabel(workflowMode)}
                   </div>
                   <button
                     type="button"
-                    className="rounded-md border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs text-neutral-300 hover:bg-neutral-800"
+                    className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                     aria-label={panels.workflow ? "Collapse Workflow panel" : "Expand Workflow panel"}
                     aria-expanded={panels.workflow}
                     aria-controls="workflow-panel-body"
@@ -12825,46 +12841,51 @@ function EditorPageInner() {
                 </div>
                 {panels.workflow ? (
                   <div id="workflow-panel-body">
-                    <div className="mt-2 text-[11px] text-neutral-500">{WORKFLOW_MODE_HELPER_COPY[workflowMode]}</div>
+                    <div className="mt-2 text-[11px] text-ink-secondary">{WORKFLOW_MODE_HELPER_COPY[workflowMode]}</div>
 
-                  <div className="mt-2 text-xs text-neutral-500">
+                  <div className="type-supporting mt-2 text-ink-secondary">
                     Status: {stageStatus[activeStage]} • Furniture pass: {hasFurniturePass ? "yes" : "no"}
                   </div>
                   {isStageRunSettling ? (
-                    <div className="mt-1 text-xs text-neutral-400">Cancelling...</div>
+                    <div className="type-supporting mt-1 text-ink-secondary">Cancelling...</div>
                   ) : null}
                   {activeStageRunUiState ? (
-                    <div className="mt-2 flex items-center justify-between rounded-md border border-neutral-800 bg-neutral-950 px-2 py-1.5">
-                      <div className="text-xs text-neutral-400">
+                    <div className="mt-2 flex items-center justify-between rounded-md border border-line bg-canvas-warm px-2 py-1.5">
+                      <div className="type-supporting text-ink-secondary">
                         Generating Stage {activeStageRunUiState.stageNumber}...
                       </div>
                       <button
                         type="button"
                         onClick={cancelStageRunGeneration}
-                        className="rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1 text-xs text-neutral-200 hover:bg-neutral-800"
+                        className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                       >
                         Cancel
                       </button>
                     </div>
                   ) : null}
-                  <div className="mt-1 text-xs text-neutral-500">
+                  <div className="type-supporting mt-1 text-ink-secondary">
                     Preview image: {getBaseImageLabel(previewImageUrl ?? scene.baseImageUrl)}
                   </div>
-                  <div className="mt-1 text-xs text-neutral-500">
+                  <div className="type-supporting mt-1 text-ink-secondary">
                     Working image: {workingImageUrl ? "ready" : "none"}
                   </div>
                   <TokenStatusNotice
                     lowThreshold={LOW_TOKEN_WARNING_THRESHOLD}
                     showGetMoreTokensCta
                     className="mt-3"
+                    emptyClassName="rounded-lg border border-rose-700/40 bg-rose-50 px-3 py-2 text-xs text-rose-800"
+                    emptyLinkClassName="rounded-md border border-rose-700/40 px-2 py-1 text-[11px] text-rose-800 transition hover:bg-rose-100"
+                    emptyDetailClassName="mt-1 text-[11px] text-rose-800"
+                    lowClassName="rounded-lg border border-amber-700/40 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                    lowLinkClassName="rounded-md border border-amber-700/40 px-2 py-1 text-[11px] text-amber-900 transition hover:bg-amber-100"
                   />
                   {isOutOfTokens ? (
-                    <div className="mt-2 text-[11px] text-neutral-500">
+                    <div className="mt-2 text-[11px] text-ink-secondary">
                       Stage and edit actions are paused until you top up.{" "}
                       <Link
                         href="/billing"
                         onClick={persistWorkspaceSnapshotForBillingNavigation}
-                        className="text-neutral-300 underline underline-offset-2"
+                        className="text-ink underline underline-offset-2"
                       >
                         Open billing
                       </Link>
@@ -12872,16 +12893,16 @@ function EditorPageInner() {
                     </div>
                   ) : null}
 
-                  <div className="mt-3 rounded-md border border-neutral-800 bg-neutral-950 p-3">
-                    <div className="text-sm font-medium">{WORKFLOW_MODE_HELPER_COPY[workflowMode]}</div>
+                  <div className="mt-3 rounded-md border border-line bg-canvas-warm p-3">
+                    <div className="type-dialog-heading">{WORKFLOW_MODE_HELPER_COPY[workflowMode]}</div>
 
                 {isSetWorkflowMode ? (
                   <div className="mt-3 space-y-3">
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900/50 p-2.5">
-                      <div className="text-[11px] uppercase tracking-wide text-neutral-500">
+                    <div className="rounded-md border border-line bg-canvas-warm p-2.5">
+                      <div className="text-[11px] uppercase tracking-wide text-ink-secondary">
                         Prepare Room
                       </div>
-                      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-neutral-300">
+                      <label className="type-body mt-2 flex cursor-pointer items-center gap-2 text-ink">
                         <input
                           type="checkbox"
                           checked={stage1Enhance}
@@ -12891,7 +12912,7 @@ function EditorPageInner() {
                         Enhance
                       </label>
                       <div className="mt-2">
-                        <div className="text-xs text-neutral-400">Room preparation</div>
+                        <div className="type-supporting text-ink-secondary">Room preparation</div>
                         <div className="mt-1 flex flex-wrap gap-2">
                           {(
                             [
@@ -12905,11 +12926,11 @@ function EditorPageInner() {
                               key={mode.id}
                               type="button"
                               onClick={() => setStage1RoomPreparationMode(mode.id)}
-                              className={`rounded-md border px-2 py-1 text-xs ${
-                                stage1RoomPreparationMode === mode.id
-                                  ? "border-neutral-600 bg-neutral-800 text-neutral-100"
-                                  : "border-neutral-800 bg-neutral-900 text-neutral-300 hover:bg-neutral-800"
-                              }`}
+                              className={`${vibodeButtonClassName({
+                                variant: "outline",
+                                size: "compact",
+                                selected: stage1RoomPreparationMode === mode.id,
+                              })} type-button-compact`}
                             >
                               {mode.label}
                             </button>
@@ -12933,30 +12954,23 @@ function EditorPageInner() {
                             isStageRunSettling ||
                             !hasMeaningfulStage1SetupSelection
                           }
-                          className={`rounded-md border px-3 py-1.5 text-sm ${
-                            stageStatus[1] === "running" ||
-                            isOutOfTokens ||
-                            isStageRunSettling ||
-                            !hasMeaningfulStage1SetupSelection
-                              ? "cursor-not-allowed border-neutral-900 bg-neutral-950 text-neutral-500"
-                              : "border-neutral-700 bg-neutral-900 hover:bg-neutral-800"
-                          }`}
+                          className={`${vibodeButtonClassName({ variant: "primary", size: "standard" })} type-button`}
                         >
                           {stageStatus[1] === "running" ? "Running…" : "Run SETUP"}
                         </button>
                       </div>
                     </div>
 
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900/50 p-2.5">
-                      <div className="text-[11px] uppercase tracking-wide text-neutral-500">Cleanup</div>
+                    <div className="rounded-md border border-line bg-canvas-warm p-2.5">
+                      <div className="text-[11px] uppercase tracking-wide text-ink-secondary">Cleanup</div>
                       {renderRemoveToolEntryPoint("mt-2")}
                     </div>
 
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900/50 p-2.5">
-                      <div className="text-[11px] uppercase tracking-wide text-neutral-500">
+                    <div className="rounded-md border border-line bg-canvas-warm p-2.5">
+                      <div className="type-dialog-heading text-ink">
                         Modify Room
                       </div>
-                      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-neutral-300">
+                      <label className="type-body mt-2 flex cursor-pointer items-center gap-2 text-ink">
                         <input
                           type="checkbox"
                           checked={stage2Repair}
@@ -12965,7 +12979,7 @@ function EditorPageInner() {
                         />
                         Repair Damage
                       </label>
-                      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-neutral-300">
+                      <label className="type-body mt-2 flex cursor-pointer items-center gap-2 text-ink">
                         <input
                           type="checkbox"
                           checked={stage2Repaint}
@@ -12975,9 +12989,9 @@ function EditorPageInner() {
                         Repaint Walls
                       </label>
                       <div className="mt-2">
-                        <div className="text-xs text-neutral-400">Flooring</div>
+                        <div className="type-input-label text-ink-secondary">Flooring</div>
                         <select
-                          className="mt-1 w-full rounded-md border border-neutral-800 bg-neutral-950 px-2 py-2 text-sm outline-none focus:border-neutral-600"
+                          className="type-input mt-1 w-full rounded-md border border-line bg-canvas px-2 py-2 text-ink outline-none focus:border-ink-secondary"
                           value={stage2Flooring}
                           onChange={(e) =>
                             setStage2Flooring(e.target.value as "none" | "carpet" | "hardwood" | "tile")
@@ -13002,14 +13016,7 @@ function EditorPageInner() {
                             isStageRunSettling ||
                             !hasMeaningfulStage2SetupSelection
                           }
-                          className={`rounded-md border px-3 py-1.5 text-sm ${
-                            stageStatus[2] === "running" ||
-                            isOutOfTokens ||
-                            isStageRunSettling ||
-                            !hasMeaningfulStage2SetupSelection
-                              ? "cursor-not-allowed border-neutral-900 bg-neutral-950 text-neutral-500"
-                              : "border-neutral-700 bg-neutral-900 hover:bg-neutral-800"
-                          }`}
+                          className={`${vibodeButtonClassName({ variant: "primary", size: "standard" })} type-button`}
                         >
                           {stageStatus[2] === "running" ? "Running…" : "Run SETUP"}
                         </button>
@@ -13018,19 +13025,19 @@ function EditorPageInner() {
                   </div>
                 ) : isStyleWorkflowMode ? (
                   <div className="mt-3 space-y-3">
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900/50 p-2.5">
-                      <div className="text-[11px] uppercase tracking-wide text-neutral-500">Style Scene</div>
-                      <div className="mt-2 text-xs text-neutral-400">
+                    <div className="rounded-md border border-line bg-canvas-warm p-2.5">
+                      <div className="text-[11px] uppercase tracking-wide text-ink-secondary">Style Scene</div>
+                      <div className="type-supporting mt-2 text-ink-secondary">
                         Select one or more style updates, then run them together in a single STYLE pass.
                       </div>
                       <div className="mt-2 space-y-1.5">
                         {STAGE4_ACTIONS.map((action) => (
                           <label
                             key={action}
-                            className={`flex items-center gap-2 text-sm ${
+                            className={`type-body flex items-center gap-2 ${
                               stageStatus[4] === "running" || isOutOfTokens || isStageRunSettling
                                 ? "cursor-not-allowed text-neutral-500"
-                                : "cursor-pointer text-neutral-300"
+                                : "cursor-pointer text-ink"
                             }`}
                           >
                             <input
@@ -13051,38 +13058,38 @@ function EditorPageInner() {
                           type="button"
                           onClick={runSelectedStyleActions}
                           disabled={stageStatus[4] === "running" || isOutOfTokens || isStageRunSettling}
-                          className={`w-full rounded-md border px-3 py-2 text-sm ${
-                            stageStatus[4] === "running" || isOutOfTokens || isStageRunSettling
-                              ? "border-neutral-900 bg-neutral-950 text-neutral-500"
-                              : "border-sky-500/60 bg-sky-950/40 text-sky-100 hover:bg-sky-900/50"
-                          }`}
+                          className={`${vibodeButtonClassName({
+                            variant: "primary",
+                            size: "standard",
+                            className: "w-full",
+                          })} type-button`}
                         >
                           {stageStatus[4] === "running" ? "Running STYLE…" : "Run STYLE"}
                         </button>
                       </div>
                       {stage4SelectionValidationMessage ? (
-                        <div className="mt-2 text-xs text-amber-300">{stage4SelectionValidationMessage}</div>
+                        <div className="type-supporting mt-2 text-amber-800">{stage4SelectionValidationMessage}</div>
                       ) : null}
                     </div>
-                    <div className="rounded-md border border-neutral-800 bg-neutral-900/50 p-2.5">
-                      <div className="text-[11px] uppercase tracking-wide text-neutral-500">Looks</div>
-                      <div className="mt-2 rounded-md border border-neutral-800 bg-neutral-950/60 px-2.5 py-2 text-xs text-neutral-500">
+                    <div className="rounded-md border border-line bg-canvas-warm p-2.5">
+                      <div className="text-[11px] uppercase tracking-wide text-ink-secondary">Looks</div>
+                      <div className="type-supporting mt-2 rounded-md border border-line bg-canvas px-2.5 py-2 text-ink-secondary">
                         Preset looks and photo adjustments coming soon.
                       </div>
                     </div>
-                    <div className="text-xs text-neutral-500">
+                    <div className="type-supporting text-ink-secondary">
                       {stageStatus[4] === "running" && stage4RunSelectionLabel
                         ? `Running: ${stage4RunSelectionLabel}`
                         : "Image-only styling pass; Stage 3 placements stay unchanged."}
                     </div>
                   </div>
                 ) : isStageWorkflowMode ? (
-                  <div className="mt-3 rounded-md border border-neutral-800 bg-neutral-900/50 p-2.5">
-                    <div className="text-xs text-neutral-300">
+                  <div className="mt-3 rounded-md border border-line bg-canvas-warm p-2.5">
+                    <div className="type-supporting text-ink">
                       Paste furniture directly into your room.
                     </div>
-                    <div className="mt-1 text-[11px] text-neutral-500">Copy → Click room → Paste</div>
-                    <div className="mt-2 text-[11px] text-neutral-500">
+                    <div className="mt-1 text-[11px] text-ink-secondary">Copy → Click room → Paste</div>
+                    <div className="mt-2 text-[11px] text-ink-secondary">
                       Use the Furniture Layer to move, hide, or remove staged items.
                     </div>
                   </div>
@@ -13090,10 +13097,10 @@ function EditorPageInner() {
 
                 {isStageWorkflowMode ? null : (
                   <>
-                    <div className="mt-3 text-xs text-neutral-500">
+                    <div className="type-supporting mt-3 text-ink-secondary">
                       Last output: {lastStageOutputs[workflowPanelStage] ? "available" : "none"}
                     </div>
-                    <div className="mt-1 text-[11px] text-neutral-500">
+                    <div className="mt-1 text-[11px] text-ink-secondary">
                       This will use {workflowPanelTokenCostLabel}.
                     </div>
                   </>
@@ -13104,11 +13111,11 @@ function EditorPageInner() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-3">
+            <div className="rounded-lg border border-line bg-canvas p-3 text-ink">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-medium">Versions</div>
-                  <div className="mt-1 text-xs text-neutral-400">
+                  <div className="type-section-heading">Versions</div>
+                  <div className="type-supporting mt-1 text-ink-secondary">
                     {versions.length} version{versions.length === 1 ? "" : "s"}
                   </div>
                 </div>
@@ -13116,14 +13123,14 @@ function EditorPageInner() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    className="rounded-md border border-neutral-800 bg-neutral-950 px-2 py-1 text-[11px] text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-200"
+                    className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                     onClick={collapseAllVersionShelves}
                   >
                     − Collapse All
                   </button>
                   <button
                     type="button"
-                    className="rounded-md border border-neutral-800 bg-neutral-950 px-2 py-1 text-[11px] text-neutral-400 transition hover:bg-neutral-800 hover:text-neutral-200"
+                    className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact`}
                     onClick={expandAllVersionShelves}
                   >
                     + Expand All
@@ -13131,11 +13138,11 @@ function EditorPageInner() {
                 </div>
                 <button
                   type="button"
-                  className={`rounded-md border px-2 py-1 text-[11px] transition ${
-                    isFavouritesFilterOn
-                      ? "border-pink-900/70 bg-pink-950/20 text-pink-200 hover:border-pink-800/80 hover:bg-pink-900/25"
-                      : "border-neutral-800 bg-neutral-950 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200"
-                  }`}
+                  className={`${vibodeButtonClassName({
+                    variant: "outline",
+                    size: "compact",
+                    selected: isFavouritesFilterOn,
+                  })} type-button-compact`}
                   aria-pressed={isFavouritesFilterOn}
                   onClick={() => setIsFavouritesFilterOn((prev) => !prev)}
                 >
@@ -13145,7 +13152,7 @@ function EditorPageInner() {
               </div>
               <div id="versions-panel-body" className="mt-3">
                 {versions.length === 0 ? (
-                  <div className="rounded-md border border-dashed border-neutral-800 bg-neutral-950 px-3 py-2 text-xs text-neutral-500">
+                  <div className="type-supporting rounded-md border border-dashed border-line bg-canvas px-3 py-2 text-ink-secondary">
                     No versions yet. Upload an image to create the original version.
                   </div>
                 ) : (
@@ -13153,7 +13160,7 @@ function EditorPageInner() {
                     {selectedCanvasVersion ? (
                       <button
                         type="button"
-                        className="flex w-full items-center gap-2 rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-2 text-left transition hover:bg-neutral-900"
+                        className="flex w-full items-center gap-2 rounded-md border border-line bg-canvas px-2.5 py-2 text-left transition hover:bg-canvas-warm"
                         onClick={() =>
                           jumpToVersionViaAnchor(selectedCanvasVersion, undefined, {
                             toggleIfAlreadyFocused: true,
@@ -13171,20 +13178,20 @@ function EditorPageInner() {
                             />
                           </>
                         ) : (
-                          <div className="h-9 w-12 flex-none rounded border border-neutral-800 bg-neutral-900" />
+                          <div className="h-9 w-12 flex-none rounded border border-line bg-canvas-warm" />
                         )}
                         <div className="min-w-0">
-                          <div className="text-[10px] uppercase tracking-wide text-neutral-500">
+                          <div className="text-[10px] uppercase tracking-wide text-ink-secondary">
                             Active Canvas Image
                           </div>
                           {activeCanvasKindLabel ? (
-                            <div className="text-[11px] text-neutral-300">{activeCanvasKindLabel}</div>
+                            <div className="type-supporting text-ink">{activeCanvasKindLabel}</div>
                           ) : null}
                         </div>
                       </button>
                     ) : null}
                     {isFavouritesFilterEmpty ? (
-                      <div className="rounded-md border border-dashed border-neutral-800 bg-neutral-950 px-3 py-2 text-xs text-neutral-500">
+                      <div className="type-supporting rounded-md border border-dashed border-line bg-canvas px-3 py-2 text-ink-secondary">
                         No favourite versions yet. Tap the heart on a SETUP, STAGE, or STYLE version to save it
                         here.
                       </div>
@@ -13206,7 +13213,7 @@ function EditorPageInner() {
                     {activeBasePreviewVersion ? (
                       <button
                         type="button"
-                        className="flex w-full items-center gap-2 rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-2 text-left transition hover:bg-neutral-900"
+                        className="flex w-full items-center gap-2 rounded-md border border-line bg-canvas px-2.5 py-2 text-left transition hover:bg-canvas-warm"
                         onClick={() => {
                           if (isFavouritesFilterOn) {
                             handleSelectVersion(activeBasePreviewVersion);
@@ -13226,10 +13233,10 @@ function EditorPageInner() {
                             />
                           </>
                         ) : (
-                          <div className="h-9 w-12 flex-none rounded border border-neutral-800 bg-neutral-900" />
+                          <div className="h-9 w-12 flex-none rounded border border-line bg-canvas-warm" />
                         )}
                         <div className="min-w-0">
-                          <div className="text-[10px] uppercase tracking-wide text-sky-300">
+                          <div className="text-[10px] uppercase tracking-wide text-sky-800">
                             Active Base Image
                           </div>
                         </div>
@@ -14181,9 +14188,9 @@ export default function EditorPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-slate-950 text-slate-100">
+        <main className="scheme-light min-h-screen bg-canvas-warm text-ink">
           <div className="mx-auto max-w-[1400px] px-4 py-8 lg:px-6">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-400">
+            <div className="rounded-xl border border-line bg-canvas p-4 text-sm text-ink-secondary">
               Loading editor workspace...
             </div>
           </div>

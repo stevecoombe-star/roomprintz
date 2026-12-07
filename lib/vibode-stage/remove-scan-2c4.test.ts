@@ -144,7 +144,8 @@ test("the scan handler still sends V2 and unregistered lists never reach Roboflo
   const worker = source("cleanup-worker/src/index.ts");
   assert.equal(handler.match(/\.segment\(/g)?.length, 1);
   assert.match(handler, /selectRemoveScanVocabulary/);
-  assert.doesNotMatch(handler, /REMOVE_SEGMENTATION_CONCEPTS_BEDROOM|nightstand|dresser|removeVocabularyForProfile/);
+  assert.match(handler, /concepts === REMOVE_SEGMENTATION_CONCEPTS_BEDROOM \? "bedroom" : "default"/);
+  assert.doesNotMatch(handler, /fetch\(|roboflow\.io/);
   assert.equal(client.match(/fetchImpl\(/g)?.length, 1);
   assert.doesNotMatch(worker, /nightstand|dresser|concept_segment/);
 

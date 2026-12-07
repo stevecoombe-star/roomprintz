@@ -45,6 +45,7 @@ type Props = Readonly<{
   lockBackgroundImage?: boolean;
   transformMode: RuntimeTransformMode;
   onTransformModeChange: (mode: RuntimeTransformMode) => void;
+  viewportMatte?: "legacy" | "retail";
 }>;
 
 function stagePlacementScale(input: Readonly<{
@@ -97,6 +98,7 @@ export function AfcIntegratedEditorViewport({
   lockBackgroundImage = false,
   transformMode,
   onTransformModeChange,
+  viewportMatte = "legacy",
 }: Props) {
   const presentation = integrated3dViewportPresentation({
     preparePhase: prepareState.phase,
@@ -236,9 +238,14 @@ export function AfcIntegratedEditorViewport({
 
   return (
     <div
-      className="absolute inset-0"
+      className={
+        viewportMatte === "retail"
+          ? "absolute inset-0 [&_[data-furniture-rendering]]:bg-canvas-warm [&_[data-afc-runtime-viewport]]:bg-canvas-warm"
+          : "absolute inset-0"
+      }
       data-editor-viewport-renderer="afc"
       data-afc-integrated-phase="ready"
+      data-editor-viewport-matte={viewportMatte}
     >
       <AfcProductionRoomViewer
         roomId={roomId}

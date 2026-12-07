@@ -56,8 +56,9 @@ test("PI-3B4 mode control stays local with distinct 2D/3D state and no route nav
   assert.doesNotMatch(twoDButton, /disabled/);
   assert.match(modeControl, /disabled=\{threeDDisabled\}/);
   assert.match(modeControl, /aria-busy=\{busy\}/);
-  assert.match(modeControl, /bg-neutral-200 text-neutral-950/);
-  assert.match(modeControl, /bg-emerald-800 text-emerald-50/);
+  assert.match(modeControl, /vibodeButtonClassName\(\{ variant: "outline", size: "compact", selected: mode === "2d" \}\)/);
+  assert.match(modeControl, /vibodeButtonClassName\(\{ variant: "outline", size: "compact", selected: mode === "3d" \}\)/);
+  assert.doesNotMatch(modeControl, /bg-neutral-200|bg-emerald-800|bg-action/);
   assert.doesNotMatch(modeControl, /AFC|Runtime|Restore|Generation/);
 
   assert.equal(isEditor3dModeButtonDisabled({ hasRoom: false, busy: false }), true);

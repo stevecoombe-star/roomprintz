@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AcceptHistoryControls, RemoveCleanupReviewViewer } from "@/components/stage/RemoveCleanupReviewViewer";
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { removeAlignmentArtifactPath } from "@/lib/vibode-stage/remove-alignment";
 import { REMOVE_CLEANUP_EXCLUSION_COPY } from "@/lib/vibode-stage/remove-cleanup-contract";
 import {
@@ -39,10 +40,13 @@ import {
 } from "@/lib/vibode-stage/remove-readiness";
 import type { RemoveObjectUiState } from "@/lib/vibode-stage/remove-object-ui";
 
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+function cleanupUtilityClass(selected = false, className?: string): string {
+  return `${vibodeButtonClassName({ variant: "outline", size: "compact", selected, className })} type-button-compact`;
+}
 
-const BUTTON = `rounded-md border px-2 py-1 text-[11px] ${FOCUS}`;
+function cleanupGenerateClass(): string {
+  return `${vibodeButtonClassName({ variant: "primary", size: "compact" })} type-button-compact`;
+}
 
 const POLL_INTERVAL_MS = 2000;
 
@@ -344,26 +348,31 @@ export function RemoveCleanupGeneration({
             data-remove-cleanup-generation="retry"
             disabled={retrying}
             onClick={() => void retryFailed()}
-            className={`${BUTTON} ${retrying ? "border-neutral-900 bg-neutral-950 text-neutral-600" : "border-neutral-700 text-neutral-300"}`}
+            className={cleanupUtilityClass()}
           >
             Retry Clean Up
           </button>
-          <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">{REMOVE_CLEANUP_RETRY_NOTE}</p>
+          <p className="type-supporting mt-1 text-ink-secondary">{REMOVE_CLEANUP_RETRY_NOTE}</p>
         </div>
       ) : phase === "idle" || phase === "failed" || phase === "discarded" ? (
         confirming ? (
           <div data-remove-cleanup-generation="confirm">
-            <p className="text-[11px] leading-relaxed text-neutral-300">
+            <p className="type-supporting text-ink">
               {`Clean up ${frozen.count} hidden ${frozen.count === 1 ? "object" : "objects"}: ${frozen.concepts.join(", ")}.`}
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">{REMOVE_CLEANUP_EXCLUSION_COPY}</p>
+            <p className="type-supporting mt-1 text-ink-secondary">{REMOVE_CLEANUP_EXCLUSION_COPY}</p>
             <div className="mt-2 flex gap-1">
-              <button type="button" className={`${BUTTON} border-neutral-700 text-neutral-300`} onClick={() => void confirm()}>
+              <button
+                type="button"
+                data-remove-cleanup-generation="generate"
+                className={cleanupGenerateClass()}
+                onClick={() => void confirm()}
+              >
                 Generate
               </button>
               <button
                 type="button"
-                className={`${BUTTON} border-neutral-700 text-neutral-300`}
+                className={cleanupUtilityClass()}
                 onClick={() => {
                   setConfirming(false);
                   setSnapshot([]);
@@ -383,20 +392,20 @@ export function RemoveCleanupGeneration({
               setConfirming(true);
               setError(null);
             }}
-            className={`${BUTTON} ${available ? "border-neutral-700 text-neutral-300" : "border-neutral-900 bg-neutral-950 text-neutral-600"}`}
+            className={cleanupUtilityClass()}
           >
             Clean Up Room
           </button>
         )
       ) : null}
       {phase !== "idle" && phase !== "confirming" ? (
-        <p className="mt-2 text-[11px] text-neutral-300" role="status" data-remove-cleanup-generation="status">
+        <p className="type-supporting mt-2 text-ink" role="status" data-remove-cleanup-generation="status">
           {cleanupGenerationStatusLabel(phase)}
           {job?.stale ? " This result is from an earlier room photo." : ""}
         </p>
       ) : null}
       {error ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-red-300" role="alert" data-remove-cleanup-generation="error">
+        <p className="type-supporting mt-2 text-danger" role="alert" data-remove-cleanup-generation="error">
           {error}
         </p>
       ) : null}
@@ -410,13 +419,13 @@ export function RemoveCleanupGeneration({
                 data-remove-cleanup-generation={`open-${mode}`}
                 aria-pressed={viewerOpen && review === mode}
                 onClick={() => openReview(mode)}
-                className={`${BUTTON} ${viewerOpen && review === mode ? "border-neutral-500 bg-neutral-800 text-neutral-50" : "border-neutral-700 text-neutral-300"}`}
+                className={cleanupUtilityClass(viewerOpen && review === mode)}
               >
                 {mode === "original" ? "Original" : mode === "candidate" ? "Candidate" : "Compare"}
               </button>
             ))}
             {job.accepted ? null : (
-              <button type="button" data-remove-cleanup-generation="discard" onClick={() => void discard()} className={`${BUTTON} border-neutral-700 text-neutral-300`}>
+              <button type="button" data-remove-cleanup-generation="discard" onClick={() => void discard()} className={cleanupUtilityClass()}>
                 Discard
               </button>
             )}
@@ -431,7 +440,7 @@ export function RemoveCleanupGeneration({
               onCancelAccept={() => setConfirmingAccept(false)}
             />
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">
+          <p className="type-supporting mt-1 text-ink-secondary">
             Review opens in a larger viewer. The room view stays unchanged.
           </p>
         </div>
@@ -456,7 +465,7 @@ export function RemoveCleanupGeneration({
         />
       ) : null}
       {job && (phase === "queued" || phase === "generating") ? (
-        <button type="button" className={`${BUTTON} mt-2 border-neutral-700 text-neutral-300`} onClick={() => void discard()}>
+        <button type="button" className={cleanupUtilityClass(false, "mt-2")} onClick={() => void discard()}>
           Cancel
         </button>
       ) : null}

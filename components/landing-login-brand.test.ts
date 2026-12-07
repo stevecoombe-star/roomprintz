@@ -72,6 +72,14 @@ test("landing and login adopt the retail palette without changing other auth sur
   assert.doesNotMatch(account, /appearance="retail"|VibodeButton/);
   assert.match(profile, /<AuthPanel \/>/);
   assert.doesNotMatch(profile, /appearance="retail"|VibodeButton/);
-  assert.match(editor, /<LatestFurnitureCollectionImportBanner \/>/);
-  assert.doesNotMatch(editor, /appearance="retail"|VibodeButton|typography="vibode"|VibodeWordmark/);
+  assert.match(editor, /<LatestFurnitureCollectionImportBanner appearance="retail" \/>/);
+  assert.equal((editor.match(/<LatestFurnitureCollectionImportBanner\b/g) ?? []).length, 1);
+  assert.equal((editor.match(/appearance="retail"/g) ?? []).length, 1);
+  assert.match(editor, /<VibodeWordmark className="h-8 w-auto shrink-0 text-ink-secondary" \/>/);
+  assert.doesNotMatch(editor, /typography="vibode"|<VibodeButton|<VibodeIconButton/);
+  assert.match(editor, /import \{ vibodeButtonClassName \} from "@\/components\/ui\/VibodeButton";/);
+  assert.doesNotMatch(
+    editor.replace('import { vibodeButtonClassName } from "@/components/ui/VibodeButton";', ""),
+    /VibodeButton|VibodeIconButton/,
+  );
 });

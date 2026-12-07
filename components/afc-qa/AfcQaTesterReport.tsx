@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import { getSupabaseBrowserAccessToken } from "@/lib/supabaseBrowser";
 import { useAfcQaState } from "@/lib/afc-v2-diagnostics/use-afc-qa-state";
 import {
@@ -26,14 +27,12 @@ import {
   type AfcQaTesterReportViewModel,
 } from "@/lib/afc-v2-diagnostics/tester-report.client";
 
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+const FIELD_FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-const CONTROL =
-  "rounded-md border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-200 transition hover:bg-neutral-800 disabled:opacity-50";
+const DIALOG_OUTLINE = `${vibodeButtonClassName({ variant: "outline", size: "standard" })} type-button`;
 
-const PRIMARY =
-  "rounded-md border border-neutral-200 bg-neutral-100 px-2.5 py-1.5 text-xs font-medium text-neutral-950 transition hover:bg-white disabled:opacity-50";
+const DIALOG_SECONDARY = `${vibodeButtonClassName({ variant: "secondary", size: "standard" })} type-button`;
 
 type AfcQaTesterReportProps = Readonly<{
   roomId: string | null;
@@ -147,7 +146,7 @@ export function AfcQaTesterReportView({
         <button
           type="button"
           data-afc-qa-manual-entry="true"
-          className={`rounded-md border border-transparent px-2 py-1 text-xs text-neutral-400 transition hover:border-neutral-800 hover:bg-neutral-900 hover:text-neutral-200 ${FOCUS}`}
+          className="rounded-md border border-transparent px-2 py-1 text-xs text-ink-secondary transition hover:border-line hover:bg-canvas-warm hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           aria-label={AFC_QA_TESTER_COPY.manualButtonAccessibleName}
           onClick={onOpenManual}
         >
@@ -159,7 +158,7 @@ export function AfcQaTesterReportView({
         <button
           type="button"
           data-afc-qa-perspective-reread="true"
-          className={`rounded-md border border-transparent px-2 py-1 text-xs text-neutral-400 transition hover:border-neutral-800 hover:bg-neutral-900 hover:text-neutral-200 disabled:opacity-50 ${FOCUS}`}
+          className="rounded-md border border-transparent px-2 py-1 text-xs text-ink-secondary transition hover:border-line hover:bg-canvas-warm hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50"
           disabled={view.perspectiveRereadDisabled}
           aria-busy={view.perspectiveRereadBusy}
           aria-label={
@@ -178,7 +177,7 @@ export function AfcQaTesterReportView({
         <button
           type="button"
           data-afc-qa-ready-rerun="true"
-          className={`rounded-md border border-transparent px-2 py-1 text-xs text-neutral-400 transition hover:border-neutral-800 hover:bg-neutral-900 hover:text-neutral-200 disabled:opacity-50 ${FOCUS}`}
+          className="rounded-md border border-transparent px-2 py-1 text-xs text-ink-secondary transition hover:border-line hover:bg-canvas-warm hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50"
           disabled={view.rerunDisabled}
           aria-busy={view.rerunDisabled}
           aria-label={AFC_QA_TESTER_COPY.rerunButtonAccessibleName}
@@ -192,7 +191,7 @@ export function AfcQaTesterReportView({
         <p
           role="status"
           aria-live="polite"
-          className="max-w-[16rem] text-[11px] text-neutral-400"
+          className="max-w-[16rem] text-[11px] text-ink-secondary"
         >
           {view.successMessage}
         </p>
@@ -202,7 +201,7 @@ export function AfcQaTesterReportView({
         <p
           role="status"
           aria-live="polite"
-          className="max-w-[16rem] text-[11px] text-neutral-400"
+          className="max-w-[16rem] text-[11px] text-ink-secondary"
         >
           {view.noticeMessage}
         </p>
@@ -210,33 +209,33 @@ export function AfcQaTesterReportView({
 
       {view.showAutomaticPrompt ? (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-neutral-950/70 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={promptTitleId}
           data-afc-qa-automatic-prompt="true"
         >
-          <div className="w-full max-w-md rounded-lg border border-neutral-800 bg-neutral-900 p-5 shadow-xl">
+          <div className="w-full max-w-md rounded-lg border border-line bg-canvas p-5 text-ink shadow-xl">
             <h2
               id={promptTitleId}
-              className="text-sm font-medium text-neutral-100"
+              className="type-dialog-heading text-ink"
             >
               {AFC_QA_TESTER_COPY.promptTitle}
             </h2>
-            <p className="mt-2 text-xs leading-5 text-neutral-400">
+            <p className="type-body mt-2 text-ink">
               {AFC_QA_TESTER_COPY.promptBody}
             </p>
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
                 type="button"
-                className={`${CONTROL} ${FOCUS}`}
+                className={DIALOG_OUTLINE}
                 onClick={onDismissAutomatic}
               >
                 {AFC_QA_TESTER_COPY.promptDismiss}
               </button>
               <button
                 type="button"
-                className={`${PRIMARY} ${FOCUS}`}
+                className={DIALOG_SECONDARY}
                 onClick={onOpenAutomatic}
               >
                 {AFC_QA_TESTER_COPY.promptReport}
@@ -248,7 +247,7 @@ export function AfcQaTesterReportView({
 
       {view.showForm ? (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-neutral-950/70 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
@@ -256,14 +255,14 @@ export function AfcQaTesterReportView({
         >
           <form
             ref={formRef}
-            className="w-full max-w-md rounded-lg border border-neutral-800 bg-neutral-900 p-5 shadow-xl"
+            className="w-full max-w-md rounded-lg border border-line bg-canvas p-5 text-ink shadow-xl"
             onSubmit={handleSubmit}
             onKeyDown={handleFormKeyDown}
           >
-            <h2 id={titleId} className="text-sm font-medium text-neutral-100">
+            <h2 id={titleId} className="type-dialog-heading text-ink">
               Report an issue
             </h2>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="type-supporting mt-1 text-ink-secondary">
               Select anything that looks off. You can choose more than one.
             </p>
 
@@ -275,12 +274,12 @@ export function AfcQaTesterReportView({
                   <label
                     key={option.label}
                     htmlFor={checkboxId}
-                    className="flex cursor-pointer items-start gap-2 text-sm text-neutral-200"
+                    className="type-body flex cursor-pointer items-start gap-2 text-ink"
                   >
                     <input
                       id={checkboxId}
                       type="checkbox"
-                      className={`mt-0.5 ${FOCUS}`}
+                      className={`mt-0.5 ${FIELD_FOCUS}`}
                       checked={isSelected(view.selectedCodes, option.code)}
                       onChange={() => onToggleIssue(option.code)}
                     />
@@ -292,7 +291,7 @@ export function AfcQaTesterReportView({
 
             <label
               htmlFor={notesId}
-              className="mt-4 block text-[11px] text-neutral-400"
+              className="type-input-label mt-4 block text-ink-secondary"
             >
               {AFC_QA_TESTER_COPY.notesLabel}
             </label>
@@ -303,9 +302,9 @@ export function AfcQaTesterReportView({
               disabled={view.submitting}
               placeholder={AFC_QA_TESTER_COPY.notesPlaceholder}
               onChange={(event) => onNotesChange(event.target.value)}
-              className={`mt-1 h-24 w-full resize-y rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 outline-none ${FOCUS}`}
+              className={`type-input mt-1 h-24 w-full resize-y rounded-md border border-line bg-canvas px-3 py-2 text-ink outline-none ${FIELD_FOCUS}`}
             />
-            <p className="mt-1 text-[11px] text-neutral-500">
+            <p className="type-supporting mt-1 text-ink-secondary">
               {view.notes.length}/{view.notesMaxChars}
             </p>
 
@@ -313,7 +312,7 @@ export function AfcQaTesterReportView({
               <p
                 id={errorId}
                 role="alert"
-                className="mt-2 text-xs text-rose-300"
+                className="type-supporting mt-2 text-danger"
               >
                 {view.formError}
               </p>
@@ -322,7 +321,7 @@ export function AfcQaTesterReportView({
             <div className="mt-5 flex items-center justify-end gap-2">
               <button
                 type="button"
-                className={`${CONTROL} ${FOCUS}`}
+                className={DIALOG_OUTLINE}
                 disabled={view.submitting}
                 onClick={onCancelForm}
               >
@@ -330,7 +329,7 @@ export function AfcQaTesterReportView({
               </button>
               <button
                 type="submit"
-                className={`${PRIMARY} ${FOCUS}`}
+                className={DIALOG_SECONDARY}
                 disabled={!view.canSubmit}
                 aria-busy={view.submitting}
                 aria-describedby={view.formError ? errorId : undefined}

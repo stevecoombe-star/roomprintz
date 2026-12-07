@@ -673,7 +673,15 @@ test("generator and preview markup stay disconnected from Meshy and from STAGE",
   assert.match(panelSource, /CandidatePreviewEntry/);
   const entrySource = source("components/stage/CandidatePreviewEntry.tsx");
   assert.match(entrySource, /\/api\/auth\/admin-access/);
+  assert.match(entrySource, /candidatePreviewVisible/);
   assert.match(entrySource, /requestCandidatePreview/);
+  assert.match(entrySource, /type-input/);
+  assert.match(entrySource, /type-supporting/);
+  assert.match(entrySource, /text-ink-secondary/);
+  assert.match(entrySource, /bg-canvas/);
+  assert.match(entrySource, /variant: "outline", size: "compact"/);
+  assert.match(entrySource, /disabled=\{pending\}/);
+  assert.doesNotMatch(entrySource, /variant: "primary"|bg-neutral-900|text-neutral-200/);
   assert.doesNotMatch(entrySource, /localStorage|sessionStorage|console\.|c097b220-ed48-463e-aca0-5403d3ca0414/);
   assert.match(source("lib/vibode-furniture/generator/candidate-preview.ts"), /\/api\/vibode\/furniture-generations\//);
   assert.doesNotMatch(requestSource, /fetch\(|MESHY_API_KEY|process\.env/);

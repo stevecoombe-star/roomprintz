@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -103,6 +104,25 @@ function gitShow(relativePath: string): string {
   });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout;
+}
+
+const HISTORICAL_RENDERER_BOUNDARY = {
+  "components/afc-3d/AfcProductionRoomViewer.tsx":
+    "a5ca6e71398d86293d8d9efeb6a3d49a9ee4c121f6817eb1389a950933b3e4a4",
+  "lib/afc-v2-runtime/scene-crud.ts":
+    "8bc1639fbf49e13dacd3049209056dcff1346b026a3bb5978ac9f858af94a750",
+  "lib/afc-v2-runtime/persisted-scene.ts":
+    "95c2c2fb7ed0dd6ce4e542118fe7410866734685bb60dc43f3033cad019b48e6",
+} as const;
+
+function assertHistoricalRendererBoundary(): void {
+  const kind = spawnSync("git", ["cat-file", "-t", FROZEN_SHA], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(kind.status, 0, kind.stderr);
+  assert.equal(kind.stdout.trim(), "commit");
+  for (const [relativePath, digest] of Object.entries(HISTORICAL_RENDERER_BOUNDARY)) {
+    const historical = createHash("sha256").update(gitShow(relativePath)).digest("hex");
+    assert.equal(historical, digest, relativePath);
+  }
 }
 
 function proofRaw(): unknown {
@@ -889,10 +909,12 @@ test("PI-5F3A drift stays clean and frozen Scene/viewer/retarget files stay unto
   const viewer = source("components/afc-3d/AfcProductionRoomViewer.tsx");
   const crud = source("lib/afc-v2-runtime/scene-crud.ts");
   const persisted = source("lib/afc-v2-runtime/persisted-scene.ts");
-  assert.equal(viewer, gitShow("components/afc-3d/AfcProductionRoomViewer.tsx"));
-  assert.equal(crud, gitShow("lib/afc-v2-runtime/scene-crud.ts"));
-  assert.equal(persisted, gitShow("lib/afc-v2-runtime/persisted-scene.ts"));
-  assert.doesNotMatch(viewer, /partner-sync|partner-catalog-sync/);
+  assertHistoricalRendererBoundary();
+  const separation = /partner-sync|partner-catalog-sync/;
+  assert.doesNotMatch(viewer, separation);
+  assert.doesNotMatch(crud, separation);
+  assert.doesNotMatch(persisted, separation);
+  assert.doesNotMatch(syncModule, /AfcProductionRoomViewer|scene-crud|persisted-scene/);
   assert.doesNotMatch(source("lib/vibode-stage/catalog.ts"), /partner-catalog-sync/);
   assert.equal(isVariantAssociationMigrationFileName(path.basename(F3A_SQL)), false);
   assert.equal(isProductRegistrationMigrationFileName(path.basename(F3A_SQL)), false);

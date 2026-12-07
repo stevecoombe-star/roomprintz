@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import {
   favoriteKey,
   formatStagePrice,
@@ -25,7 +26,24 @@ import type {
 } from "@/lib/vibode-stage/types";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+function meaningfulPrimaryMaterial(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** An empty variant string clears the product value. Null or absence inherits it. */
+function visiblePrimaryMaterial(
+  product: StageProduct,
+  variant: StageVariant | null,
+): string | null {
+  if (variant && variant.primaryMaterial !== undefined && variant.primaryMaterial !== null) {
+    return meaningfulPrimaryMaterial(variant.primaryMaterial);
+  }
+  return meaningfulPrimaryMaterial(product.primaryMaterial);
+}
 
 function resolveSelectedVariantId(
   product: StageProduct,
@@ -102,6 +120,7 @@ export function StageProductDetail() {
     variant?.priceAmount ?? product.priceAmount,
     variant?.priceCurrency ?? product.priceCurrency,
   );
+  const primaryMaterial = visiblePrimaryMaterial(product, variant);
 
   return (
     <div
@@ -112,25 +131,25 @@ export function StageProductDetail() {
       <button
         type="button"
         onClick={stage.closeProductDetail}
-        className={`mb-3 self-start rounded-md px-1.5 py-1 text-xs text-neutral-400 hover:text-neutral-100 ${FOCUS}`}
+        className={`${vibodeButtonClassName({ variant: "outline", size: "compact" })} type-button-compact mb-3 self-start`}
       >
         ← Back
       </button>
-      <div className="overflow-hidden rounded-lg bg-neutral-800">
+      <div className="overflow-hidden rounded-lg bg-canvas-warm">
         {/* eslint-disable-next-line @next/next/no-img-element -- catalog hero images are STAGE fixtures or remote previews */}
         <img src={product.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" />
       </div>
-      <div className="mt-3 text-[10px] uppercase tracking-wide text-neutral-500">{product.brand}</div>
-      <div className="text-sm font-medium text-neutral-100">{product.name}</div>
-      {price ? <div className="mt-1 text-sm text-neutral-200">{price}</div> : null}
+      <div className="mt-3 text-[10px] uppercase tracking-wide text-ink-secondary">{product.brand}</div>
+      <div className="type-dialog-heading break-words text-ink">{product.name}</div>
+      {price ? <div className="type-numeric mt-1 text-ink">{price}</div> : null}
       {variants.length > 1 ? (
-        <label className="mt-3 block text-xs text-neutral-400">
+        <label className="mt-3 block">
           <span className="sr-only">Variant</span>
           <select
             aria-label="Variant"
             value={selectedVariantId || product.defaultVariantId}
             onChange={(event) => setSelectedVariantId(event.target.value)}
-            className={`mt-1 w-full rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1.5 text-xs text-neutral-100 ${FOCUS}`}
+            className={`type-input w-full rounded-md border border-line bg-canvas px-2.5 py-1.5 text-ink ${FOCUS}`}
           >
             {variants.map((item) => {
               const placeable = Boolean(resolveStagePlacement({
@@ -154,10 +173,13 @@ export function StageProductDetail() {
         </label>
       ) : null}
       {variant?.finishLabel ? (
-        <div className="mt-2 text-xs text-neutral-400">{variant.finishLabel}</div>
+        <div className="type-supporting mt-2 text-ink-secondary">{variant.finishLabel}</div>
+      ) : null}
+      {primaryMaterial ? (
+        <div className="type-supporting mt-2 text-ink-secondary">{primaryMaterial}</div>
       ) : null}
       {asset ? (
-        <div className="mt-2 text-xs text-neutral-500">
+        <div className="type-supporting mt-2 text-ink-secondary">
           {(() => {
             const size = resolveEffectiveModelDimensions(variant, asset) ?? {
               widthM: asset.authoredWidthM,
@@ -168,7 +190,7 @@ export function StageProductDetail() {
           })()}
         </div>
       ) : (
-        <div className="mt-2 text-xs text-neutral-500">
+        <div className="type-supporting mt-2 text-ink-secondary">
           3D model not available yet. Saved as a catalog product.
         </div>
       )}
@@ -185,30 +207,34 @@ export function StageProductDetail() {
               selectedVariantId || product.defaultVariantId,
             );
           }}
-          className={`flex-1 rounded-md border px-3 py-2 text-xs ${FOCUS} ${
-            canAdd && !addPending
-              ? "border-neutral-600 bg-neutral-100 text-neutral-950 hover:bg-white"
-              : "border-neutral-800 bg-neutral-950 text-neutral-600"
-          }`}
+          className={`${vibodeButtonClassName({
+            variant: "secondary",
+            size: "standard",
+            className: "min-w-0 grow",
+          })} type-button`}
         >
           {addPending ? "Adding…" : "Add to Room"}
         </button>
         <button
           type="button"
+          aria-label={favorited ? "Remove favorite" : "Favorite"}
           aria-pressed={favorited}
           onClick={() => stage.toggleFavorite(
             product.productId,
             selectedVariantId || product.defaultVariantId,
           )}
-          className={`rounded-md border border-neutral-700 px-2.5 py-2 text-sm ${FOCUS} ${
-            favorited ? "text-rose-300" : "text-neutral-400"
-          }`}
+          className={vibodeButtonClassName({
+            variant: "outline",
+            size: "standard",
+            iconOnly: true,
+            selected: favorited,
+          })}
         >
           {favorited ? "♥" : "♡"}
         </button>
       </div>
       {addError ? (
-        <div className="mt-2 text-[11px] text-amber-200" role="alert">
+        <div className="type-supporting mt-2 text-amber-800" role="alert">
           {addError}
         </div>
       ) : null}
@@ -217,7 +243,7 @@ export function StageProductDetail() {
           href={product.productUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 text-xs text-neutral-400 underline decoration-neutral-700 underline-offset-2 hover:text-neutral-200"
+          className={`type-supporting mt-3 text-ink-secondary underline decoration-line underline-offset-2 hover:text-ink ${FOCUS}`}
         >
           View retailer product
         </a>

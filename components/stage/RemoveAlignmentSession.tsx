@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 import {
   RemoveBrushCanvas,
   type RemoveMaskHold,
@@ -117,9 +118,6 @@ import {
   type RemoveVocabularyConfirmState,
   type RemoveVocabularyProfileResponse,
 } from "@/lib/vibode-stage/remove-vocabulary-profile";
-
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400";
 
 type DisplayedSize = Readonly<{ width: number; height: number }>;
 
@@ -1159,13 +1157,7 @@ export function RemoveAlignmentControl({
           if (session.active) session.exit();
           else session.enter();
         }}
-        className={`rounded-md border px-2.5 py-1 text-xs ${FOCUS} ${
-          disabled
-            ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-            : session.active
-              ? "border-neutral-500 bg-neutral-800 text-neutral-100"
-              : "border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800"
-        }`}
+        className={`${vibodeButtonClassName({ variant: "outline", size: "compact", selected: session.active })} type-button-compact`}
       >
         Remove
       </button>
@@ -1188,7 +1180,7 @@ function RemoveInspectionPanel({ session }: { session: RemoveAlignmentContextVal
         aria-label="Remove inspection"
         data-remove-mode={session.mode}
         data-remove-presentation={presentation}
-        className="absolute right-0 top-full z-50 mt-1 flex max-h-[70vh] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-md border border-neutral-700 bg-neutral-950 text-neutral-200 shadow-lg"
+        className="absolute right-0 top-full z-50 mt-1 flex max-h-[70vh] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-md border border-line bg-canvas text-ink shadow-lg"
       >
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3">
           {presentation === "simple" ? (
@@ -1247,19 +1239,15 @@ function RemoveInspectionPanel({ session }: { session: RemoveAlignmentContextVal
                     type="button"
                     aria-pressed={pressedPreset === preset.id}
                     onClick={() => session.setPreset(preset.id)}
-                    className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-                      pressedPreset === preset.id
-                        ? "border-neutral-500 bg-neutral-800 text-neutral-50"
-                        : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                    }`}
+                    className={removeChromeClass("outline", pressedPreset === preset.id)}
                   >
                     {preset.label}
                   </button>
                 ))}
               </div>
-              <label className="mt-3 block text-[11px] text-neutral-400">
+              <label className="type-supporting mt-3 block text-ink-secondary">
                 EMPTY opacity
-                <span className="float-right tabular-nums text-neutral-200">{session.opacity}%</span>
+                <span className="type-numeric-compact float-right text-ink tabular-nums">{session.opacity}%</span>
                 <input
                   type="range"
                   min={0}
@@ -1268,7 +1256,7 @@ function RemoveInspectionPanel({ session }: { session: RemoveAlignmentContextVal
                   value={session.opacity}
                   aria-label="EMPTY opacity"
                   onChange={(event) => session.setOpacity(Number(event.target.value))}
-                  className="mt-1 h-1 w-full accent-neutral-200"
+                  className="mt-1 h-1 w-full accent-ink-secondary"
                 />
               </label>
             </>
@@ -1291,16 +1279,12 @@ function RemoveInspectionFooter({ session }: { session: RemoveAlignmentContextVa
     || session.cleanupActivationBlocked;
   const cancelBlocked = session.removeSavePhase === "saving" || session.cleanupFinalizing;
   return (
-    <div className="min-w-0 shrink-0 break-words border-t border-neutral-800 p-3" data-remove-footer="true">
+    <div className="min-w-0 shrink-0 break-words border-t border-line bg-canvas-warm p-3" data-remove-footer="true">
       <button
         type="button"
         aria-pressed={session.furnitureHidden}
         onClick={() => session.setFurnitureHidden(!session.furnitureHidden)}
-        className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-          session.furnitureHidden
-            ? "border-neutral-500 bg-neutral-800 text-neutral-50"
-            : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-        }`}
+        className={removeChromeClass("outline", session.furnitureHidden)}
       >
         {session.furnitureHidden ? "Show Furniture" : "Hide Furniture"}
       </button>
@@ -1309,11 +1293,7 @@ function RemoveInspectionFooter({ session }: { session: RemoveAlignmentContextVa
         data-remove-objects="done"
         disabled={doneBlocked}
         onClick={session.saveRemoveEdits}
-        className={`mt-2 rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-          doneBlocked
-            ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-            : "border-neutral-200 bg-neutral-100 text-neutral-950 hover:bg-white"
-        }`}
+        className={removeChromeClass("secondary", false, "mt-2")}
       >
         {session.removeSavePhase === "saving" ? "Saving…" : "Done"}
       </button>
@@ -1322,13 +1302,13 @@ function RemoveInspectionFooter({ session }: { session: RemoveAlignmentContextVa
         data-remove-edit="cancel"
         disabled={cancelBlocked}
         onClick={session.exit}
-        className={`mt-2 ml-1 rounded-md border border-neutral-700 px-2 py-1 text-[11px] text-neutral-300 hover:bg-neutral-800 disabled:border-neutral-900 disabled:bg-neutral-950 disabled:text-neutral-600 ${FOCUS}`}
+        className={removeChromeClass("outline", false, "mt-2 ml-1")}
       >
         Cancel
       </button>
       {session.cleanupActivationError ? (
         <div className="mt-2" data-remove-cleanup-activation="recovery">
-          <p className="text-[11px] leading-relaxed text-red-300" role="alert" data-remove-cleanup-activation="error">
+          <p className="type-supporting text-danger" role="alert" data-remove-cleanup-activation="error">
             {session.cleanupActivationError}
           </p>
           {session.cleanupActivationAssetId ? (
@@ -1337,22 +1317,18 @@ function RemoveInspectionFooter({ session }: { session: RemoveAlignmentContextVa
               data-remove-cleanup-activation="show-saved"
               disabled={session.cleanupFinalizing}
               onClick={() => void session.showSavedCleanupImage()}
-              className={`mt-2 rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-                session.cleanupFinalizing
-                  ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-                  : "border-neutral-500 text-neutral-100"
-              }`}
+              className={removeChromeClass("outline", false, "mt-2")}
             >
               Show saved image
             </button>
           ) : null}
         </div>
       ) : session.removeSaveError ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-red-300" role="alert" data-remove-edit="error">
+        <p className="type-supporting mt-2 text-danger" role="alert" data-remove-edit="error">
           {session.removeSaveError}
         </p>
       ) : session.keepNotice ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-amber-200" role="status" data-remove-edit="keep-notice">
+        <p className="type-supporting mt-2 text-amber-800" role="status" data-remove-edit="keep-notice">
           {session.keepNotice}
         </p>
       ) : null}
@@ -1383,13 +1359,7 @@ function ModeButton({
         if (disabled) return;
         onClick();
       }}
-      className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-        disabled
-          ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-          : pressed
-            ? "border-neutral-500 bg-neutral-800 text-neutral-50"
-            : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-      }`}
+      className={removeChromeClass("outline", pressed)}
     >
       {children}
     </button>
@@ -1444,16 +1414,12 @@ function BrushControls({ session }: { session: RemoveAlignmentContextValue }) {
           if (!protection.available) return;
           session.setObjectProtection(!session.objectProtectionEnabled);
         }}
-        className={`mt-3 flex w-full items-center justify-between rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-          protection.available
-            ? protection.pressed
-              ? "border-neutral-500 bg-neutral-800 text-neutral-50"
-              : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-            : "border-neutral-900 bg-neutral-950 text-neutral-600"
+        className={`mt-3 flex h-8 w-full items-center justify-between rounded-[8px] border border-ink-secondary bg-canvas px-2.5 text-ink-secondary type-button-compact hover:bg-canvas-warm disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS} ${
+          protection.pressed ? "underline decoration-2 underline-offset-[3px]" : ""
         }`}
       >
         <span>Protect Objects</span>
-        <span className="tabular-nums">{protection.label}</span>
+        <span className="type-numeric-compact tabular-nums">{protection.label}</span>
       </button>
       <BrushSlider
         label="Diameter"
@@ -1477,7 +1443,7 @@ function BrushControls({ session }: { session: RemoveAlignmentContextValue }) {
             type="button"
             data-remove-brush="empty-room"
             onClick={session.revealEmptyRoom}
-            className={`rounded-md border border-neutral-700 px-2 py-1 text-[11px] text-neutral-300 hover:bg-neutral-800 ${FOCUS}`}
+            className={removeChromeClass("outline")}
           >
             Empty Room
           </button>
@@ -1485,7 +1451,7 @@ function BrushControls({ session }: { session: RemoveAlignmentContextValue }) {
         <button
           type="button"
           onClick={session.clearMask}
-          className={`rounded-md border border-neutral-700 px-2 py-1 text-[11px] text-neutral-300 hover:bg-neutral-800 ${FOCUS}`}
+          className={removeChromeClass("outline")}
         >
           Clear Mask
         </button>
@@ -1510,9 +1476,9 @@ function BrushSlider({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="mt-3 block text-[11px] text-neutral-400">
+    <label className="type-supporting mt-3 block text-ink-secondary">
       {label}
-      <span className="float-right tabular-nums text-neutral-200">{value} px</span>
+      <span className="type-numeric-compact float-right text-ink tabular-nums">{value} px</span>
       <input
         type="range"
         min={min}
@@ -1521,7 +1487,7 @@ function BrushSlider({
         value={Math.min(max, Math.max(min, value))}
         aria-label={ariaLabel}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="mt-1 h-1 w-full accent-neutral-200"
+        className="mt-1 h-1 w-full accent-ink-secondary"
       />
     </label>
   );
@@ -1539,11 +1505,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
       aria-pressed={session.objectOutlinesVisible}
       data-remove-objects="outlines"
       onClick={() => session.setObjectOutlinesVisible(!session.objectOutlinesVisible)}
-      className={`mt-3 rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-        session.objectOutlinesVisible
-          ? "border-neutral-500 bg-neutral-800 text-neutral-50"
-          : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-      }`}
+      className={removeChromeClass("outline", session.objectOutlinesVisible, "mt-3")}
     >
       {label}
     </button>
@@ -1551,7 +1513,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
   return (
     <div className="mt-3">
       {simple ? (
-        <label className="block text-[11px] text-neutral-400" data-remove-vocabulary="room-type">
+        <label className="type-input-label block text-ink-secondary" data-remove-vocabulary="room-type">
           Room Type
           <select
             aria-label="Room Type"
@@ -1563,7 +1525,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
               if (value !== "default" && value !== "bedroom") return;
               session.requestVocabulary(value);
             }}
-            className={`mt-1 block w-full max-w-full rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1 text-[11px] text-neutral-100 ${FOCUS}`}
+            className={`type-input mt-1 block w-full max-w-full rounded-md border border-line bg-canvas px-2 py-1 text-ink disabled:opacity-50 ${FOCUS}`}
           >
             <option value="default">Default</option>
             <option value="bedroom">Bedroom</option>
@@ -1571,7 +1533,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
         </label>
       ) : (
         <div role="group" aria-label="Detection vocabulary" data-remove-vocabulary="choices">
-          <p className="text-[11px] text-neutral-400">Detection vocabulary</p>
+          <p className="type-supporting text-ink-secondary">Detection vocabulary</p>
           <div className="mt-1 flex flex-wrap gap-1">
             <ModeButton
               pressed={session.vocabularyChoice === "default"}
@@ -1592,7 +1554,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
       )}
       {session.vocabularyPhase === "confirming" || session.vocabularyPhase === "saving" ? (
         <div className="mt-2" data-remove-vocabulary="confirm">
-          <p className="text-[11px] leading-relaxed text-neutral-300">
+          <p className="type-supporting text-ink">
             {session.vocabularyRequested === "bedroom" ? "Bedroom" : "Default"}. {REMOVE_VOCABULARY_SCAN_CONFIRMATION}
           </p>
           <div className="mt-2 flex gap-1">
@@ -1601,11 +1563,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
               data-remove-vocabulary="confirm-scan"
               disabled={session.vocabularyPhase === "saving"}
               onClick={session.confirmVocabulary}
-              className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-                session.vocabularyPhase === "saving"
-                  ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-                  : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-              }`}
+              className={removeChromeClass("outline")}
             >
               {session.vocabularyPhase === "saving" ? "Saving…" : "Scan again"}
             </button>
@@ -1614,7 +1572,7 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
               data-remove-vocabulary="cancel"
               disabled={session.vocabularyPhase === "saving"}
               onClick={session.cancelVocabulary}
-              className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} disabled:border-neutral-900 disabled:bg-neutral-950 disabled:text-neutral-600 border-neutral-700 text-neutral-300 hover:bg-neutral-800`}
+              className={removeChromeClass("outline")}
             >
               Cancel
             </button>
@@ -1622,17 +1580,17 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
         </div>
       ) : null}
       {session.vocabularyError ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-red-300" role="alert" data-remove-vocabulary="error">
+        <p className="type-supporting mt-2 text-danger" role="alert" data-remove-vocabulary="error">
           {session.vocabularyError}
         </p>
       ) : null}
       {simple ? null : (
-        <p className="mt-3 text-[11px] text-neutral-300" role="status" data-remove-objects="status">
+        <p className="type-supporting mt-3 text-ink" role="status" data-remove-objects="status">
           {objectStatus(session)}
         </p>
       )}
       {simple || !reason ? null : (
-        <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">{reason}</p>
+        <p className="type-supporting mt-2 text-ink-secondary">{reason}</p>
       )}
       <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label="Object selection">
         <ModeButton
@@ -1660,29 +1618,21 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
             data-remove-cleanup="export"
             disabled={!session.cleanupAvailable}
             onClick={session.openCleanupExport}
-            className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-              session.cleanupAvailable
-                ? "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                : "border-neutral-900 bg-neutral-950 text-neutral-600"
-            }`}
+            className={removeChromeClass("outline")}
           >
             {session.cleanupLabel}
           </button>
         ) : (
           <div data-remove-cleanup="confirm">
-            <p className="text-[11px] leading-relaxed text-neutral-300">{session.cleanupSummary}</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">{REMOVE_CLEANUP_EXCLUSION_COPY}</p>
+            <p className="type-supporting text-ink">{session.cleanupSummary}</p>
+            <p className="type-supporting mt-1 text-ink-secondary">{REMOVE_CLEANUP_EXCLUSION_COPY}</p>
             <div className="mt-2 flex gap-1">
               <button
                 type="button"
                 data-remove-cleanup="download"
                 disabled={session.cleanupPhase === "exporting"}
                 onClick={session.downloadCleanupExport}
-                className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} ${
-                  session.cleanupPhase === "exporting"
-                    ? "border-neutral-900 bg-neutral-950 text-neutral-600"
-                    : "border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                }`}
+                className={removeChromeClass("outline")}
               >
                 {session.cleanupPhase === "exporting" ? "Preparing…" : "Download"}
               </button>
@@ -1691,20 +1641,20 @@ function ObjectControls({ session }: { session: RemoveAlignmentContextValue }) {
                 data-remove-cleanup="cancel"
                 disabled={session.cleanupPhase === "exporting"}
                 onClick={session.cancelCleanupExport}
-                className={`rounded-md border px-2 py-1 text-[11px] ${FOCUS} disabled:border-neutral-900 disabled:bg-neutral-950 disabled:text-neutral-600 border-neutral-700 text-neutral-300 hover:bg-neutral-800`}
+                className={removeChromeClass("outline")}
               >
                 Cancel
               </button>
             </div>
             {session.cleanupPhase === "exporting" ? (
-              <p className="mt-2 text-[11px] text-neutral-400" role="status" data-remove-cleanup="status">
+              <p className="type-supporting mt-2 text-ink-secondary" role="status" data-remove-cleanup="status">
                 Preparing Clean Up inputs…
               </p>
             ) : null}
           </div>
         )}
         {simple || !session.cleanupError ? null : (
-          <p className="mt-2 text-[11px] leading-relaxed text-red-300" role="alert" data-remove-cleanup="error">
+          <p className="type-supporting mt-2 text-danger" role="alert" data-remove-cleanup="error">
             {session.cleanupError}
           </p>
         )}
@@ -1754,11 +1704,11 @@ function AlignmentDetails({ session }: { session: RemoveAlignmentContextValue })
   const report = session.report;
   if (!report) return null;
   return (
-    <details className="mt-3 border-t border-neutral-800 pt-2">
-      <summary className={`cursor-pointer text-[11px] text-neutral-300 ${FOCUS}`}>
+    <details className="mt-3 border-t border-line pt-2">
+      <summary className={`type-supporting cursor-pointer text-ink ${FOCUS}`}>
         Alignment
       </summary>
-      <dl className="mt-2 space-y-1 text-[10px] leading-relaxed text-neutral-400">
+      <dl className="type-technical-label mt-2 space-y-1 text-ink-secondary">
         <Row label="Mode" value={session.mode} />
         <Row label="Brush tool" value={session.tool} />
         <Row label="Diameter" value={`${session.diameterPx} ORIGINAL px`} />
@@ -1821,8 +1771,8 @@ function AlignmentDetails({ session }: { session: RemoveAlignmentContextValue })
           <Row label="EMPTY display" value={session.emptyDisagreement} />
         ) : null}
       </dl>
-      <p className="mt-2 text-[10px] leading-relaxed text-neutral-500">{REMOVE_ALIGNMENT_NOTE}</p>
-      <p className="mt-1 text-[10px] leading-relaxed text-neutral-500">{REMOVE_HARMONIZE_NOTE}</p>
+      <p className="type-supporting mt-2 text-ink-secondary">{REMOVE_ALIGNMENT_NOTE}</p>
+      <p className="type-supporting mt-1 text-ink-secondary">{REMOVE_HARMONIZE_NOTE}</p>
     </details>
   );
 }
@@ -1836,8 +1786,8 @@ function segmentationLabel(session: RemoveAlignmentContextValue): string {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-neutral-500">{label}</dt>
-      <dd className="break-all font-mono text-neutral-300">{value}</dd>
+      <dt className="text-ink-secondary">{label}</dt>
+      <dd className="break-all font-mono text-ink">{value}</dd>
     </div>
   );
 }
@@ -1861,6 +1811,17 @@ function describeLineage(report: RemoveAlignmentReport): string {
 
 function formatError(value: number | null): string {
   return value === null ? "unavailable" : value.toFixed(4);
+}
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+function removeChromeClass(
+  variant: "outline" | "secondary",
+  selected = false,
+  className?: string,
+): string {
+  return `${vibodeButtonClassName({ variant, size: "compact", selected, className })} type-button-compact`;
 }
 
 export function RemoveAlignmentOverlay() {
