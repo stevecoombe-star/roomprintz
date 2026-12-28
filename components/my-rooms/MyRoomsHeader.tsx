@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { VibodeWordmark } from "@/components/brand/VibodeWordmark";
 import { myRoomsFieldClass } from "@/components/my-rooms/surface";
 import type { MyRoomsSortMode } from "@/components/my-rooms/types";
 import { VibodeButton, vibodeButtonClassName } from "@/components/ui/VibodeButton";
@@ -30,6 +31,7 @@ export function MyRoomsHeader({
 }: MyRoomsHeaderProps) {
   return (
     <header className="rounded-2xl border border-line bg-canvas p-4">
+      <VibodeWordmark className="mb-2 h-8 w-auto text-ink-secondary" />
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="type-page-heading text-ink">My Rooms</h1>

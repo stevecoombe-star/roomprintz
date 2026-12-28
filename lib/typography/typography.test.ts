@@ -363,11 +363,14 @@ test("the operational font module is local and activated on landing, login, and 
     /VibodeButton/,
   );
   const header = readFileSync("components/my-rooms/MyRoomsHeader.tsx", "utf8");
-  assert.doesNotMatch(header, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|type-hero|tracking-tight|text-2xl/);
+  assert.doesNotMatch(header, /lib\/typography\/fonts|vibodeTypographyVariables|type-hero|tracking-tight|text-2xl/);
   assert.match(header, /type-page-heading/);
   assert.match(header, /className="type-button"/);
   const furnitureHeader = readFileSync("components/my-furniture/MyFurnitureHeader.tsx", "utf8");
-  assert.doesNotMatch(furnitureHeader, /lib\/typography\/fonts|vibodeTypographyVariables|VibodeWordmark|tracking-tight|text-2xl/);
+  assert.doesNotMatch(furnitureHeader, /lib\/typography\/fonts|vibodeTypographyVariables|tracking-tight|text-2xl/);
+  for (const source of [header, furnitureHeader]) {
+    assert.match(source, /<VibodeWordmark className="mb-2 h-8 w-auto text-ink-secondary" \/>/);
+  }
   assert.match(furnitureHeader, /type-page-heading/);
   assert.match(furnitureHeader, /className=\{`\$\{vibodeButtonClassName\(\{ variant: "outline", size: "standard" \}\)\} type-button`\}/);
 
@@ -525,7 +528,7 @@ test("My Rooms adopts approved typography roles without leaving its route", asyn
   assert.match(header, /size="standard"/);
   assert.match(header, /htmlFor="my-rooms-search"/);
   assert.match(header, /htmlFor="my-rooms-sort"/);
-  assert.doesNotMatch(header, /tracking-tight|text-2xl|text-sm|text-xs|VibodeWordmark/);
+  assert.doesNotMatch(header, /tracking-tight|text-2xl|text-sm|text-xs/);
 
   assert.match(sidebar, /type-navigation/);
   assert.match(sidebar, /type-technical-label uppercase tracking-\[0\.18em\]/);
@@ -561,13 +564,15 @@ test("My Rooms adopts approved typography roles without leaving its route", asyn
 
   const legacy = /text-2xl|text-xl|text-base|text-sm|text-xs|text-\[1[01]px\]|text-\[10px\]|tracking-tight|leading-relaxed|font-semibold|font-medium/;
   for (const file of sourceFiles("components/my-rooms")) {
-    assert.doesNotMatch(readFileSync(file, "utf8"), legacy, file);
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, legacy, file);
+    if (!file.endsWith("/MyRoomsHeader.tsx")) assert.doesNotMatch(source, /VibodeWordmark/, file);
   }
   for (const file of sourceFiles("app/my-rooms")) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /VibodeWordmark|vibodeTypographyVariables/);
   }
   const myRoomsSource = sourceFiles("components/my-rooms").map((file) => readFileSync(file, "utf8")).join("\n");
-  assert.doesNotMatch(myRoomsSource, /VibodeWordmark|type-hero|type-figures-tabular|type-section-heading/);
+  assert.doesNotMatch(myRoomsSource, /type-hero|type-figures-tabular|type-section-heading/);
 
   for (const shared of [
     "components/ui/VibodeButton.tsx",
