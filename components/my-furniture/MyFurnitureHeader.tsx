@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { VibodeWordmark } from "@/components/brand/VibodeWordmark";
 import { vibodeButtonClassName } from "@/components/ui/VibodeButton";
 
 type MyFurnitureHeaderProps = {
@@ -19,6 +20,7 @@ export function MyFurnitureHeader({
 }: MyFurnitureHeaderProps) {
   return (
     <header className="rounded-2xl border border-line bg-canvas-warm p-4">
+      <VibodeWordmark className="mb-2 h-8 w-auto text-ink-secondary" />
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <button
@@ -45,7 +47,7 @@ export function MyFurnitureHeader({
           <h1 className="type-page-heading mt-3 text-ink">My Furniture</h1>
           <p className="type-supporting mt-1 text-ink-secondary">Your saved items, ready to reuse instantly.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {tokenBadge}
           <button
             type="button"
