@@ -1,6 +1,6 @@
 # AGENTS.md — Vibode Frontend Engineering
 
-**Vibode Engineering Workflow v1.0**
+**Vibode Engineering Workflow v1.1**
 
 ## 1. Project identity
 
@@ -180,6 +180,40 @@ Preserve existing:
 Do not introduce dependencies or change framework versions
 without identifying the need and obtaining owner approval.
 
+### Build tooling and bundler policy
+
+Next.js Turbopack is the established default production
+bundler for Vibode.
+
+Use the repository's standard production build command:
+
+    npm run build
+
+Verify the current build configuration and package scripts
+before making assumptions about bundler behaviour.
+
+Preserve the established build architecture unless a
+specific engineering requirement justifies a change.
+
+Do not switch bundlers, introduce compatibility polyfills,
+modify module resolution or alter build configuration
+solely to work around execution environment restrictions.
+
+Webpack may be used as a diagnostic tool when appropriate.
+
+A Webpack-specific failure should be assessed independently
+from the standard Turbopack production build.
+
+Where the default production build succeeds, treat
+alternative bundler compatibility as a separate engineering
+concern unless it affects an approved requirement,
+application correctness, security or production stability.
+
+Avoid modifying established geometry, calibration,
+rendering or evidence-processing systems solely to
+accommodate an alternative bundler without explicit
+owner approval and appropriate regression coverage.
+
 ## 8. Vibode branding and UI standards
 
 Follow the established Vibode design system.
@@ -272,6 +306,61 @@ Clearly distinguish:
 Never claim a successful full production build based solely
 on a targeted build.
 
+### Native Terminal production build fallback
+
+Codex execution environments may impose restrictions on
+network access, local socket binding, worker processes
+and other build dependencies.
+
+When a standard production build is blocked by a suspected
+execution environment restriction:
+
+1. Capture the relevant failure details.
+2. Identify the build stage and immediate failure mechanism.
+3. Check for active builds and conflicting build processes.
+4. Preserve the existing application and build configuration.
+5. Determine whether an appropriately authorized retry
+   is available within the existing environment.
+6. If the restriction persists, recommend a native macOS
+   Terminal build using the unchanged repository command.
+
+The owner may perform the native build directly using:
+
+    cd /Users/stevecoombe/roomprintz/roomprintz-ui
+    npm run build
+
+Confirm that the native build uses the intended repository,
+branch and source revision.
+
+Where practical, record the Node.js version, package
+manager version and build tool version.
+
+Review the supplied build output for:
+
+- Successful production compilation.
+- TypeScript validation.
+- Page data collection.
+- Static page generation.
+- Final optimization.
+- Relevant route inclusion.
+- Build errors and warnings.
+- Successful command completion.
+
+A successful full native Terminal build is accepted as
+local production build validation for the corresponding
+source revision and working tree state.
+
+Record the validation as owner-executed and
+Codex-reviewed.
+
+Repeat relevant validation if material source,
+dependency or configuration changes occur after the
+successful build.
+
+Native Terminal validation does not replace required
+linting, tests, visual review, Vercel Preview validation
+or production approval.
+
 ## 10. Validation failures
 
 Investigate failures before proposing changes.
@@ -301,6 +390,79 @@ documented limitations.
 
 Production release requires a successful hosted build and
 explicit owner approval.
+
+### Execution environment failure classification
+
+Previously observed Codex execution restrictions include:
+
+- Turbopack worker socket binding failures.
+- Local process permission failures.
+- Google Fonts download connectivity failures.
+- Restricted access to external build resources.
+
+These are diagnostic precedents. Investigate each new
+failure on its own evidence.
+
+Do not automatically classify a build failure as
+environmental because it resembles a previous incident.
+
+Use the following classifications where appropriate.
+
+#### Application failure
+
+An implementation, dependency, configuration or
+architecture problem supported by diagnostic evidence.
+
+Investigate and resolve within the approved scope.
+
+#### Execution environment restriction
+
+A build operation prevented by sandbox permissions,
+network restrictions, process controls or similar
+environmental limitations.
+
+Where possible, confirm through an equivalent build
+in an independent authorized environment.
+
+#### Alternative bundler compatibility failure
+
+A failure associated with a secondary bundler or
+non-standard build configuration.
+
+Record the affected dependency chain and assess its
+relevance to the supported production workflow.
+
+#### Inconclusive failure
+
+A failure for which the available evidence does not
+establish a reliable cause.
+
+Report the uncertainty and recommend the smallest
+useful diagnostic step.
+
+### Build validation safeguards
+
+Never resolve a suspected execution environment
+restriction by automatically:
+
+- Disabling operating system security protections.
+- Granting broad or persistent system permissions.
+- Disabling TypeScript or lint validation.
+- Removing application routes from standard builds.
+- Introducing browser polyfills for server-only modules.
+- Replacing established dependencies.
+- Deleting lockfiles or reinstalling dependencies.
+- Modifying production infrastructure.
+- Weakening application security or evidence integrity.
+
+Targeted builds may assist diagnosis, but they do not
+establish full application build success.
+
+A successful hosted build provides independent evidence
+of deployment compatibility.
+
+Record unresolved local restrictions even when hosted
+builds succeed.
 
 ## 11. GitHub and Vercel Preview
 
@@ -433,6 +595,43 @@ Investigate unexpected security notifications.
 Do not make persistent system permission changes without
 explicit owner approval.
 
+### Native Terminal and application automation
+
+Prefer the least-privileged execution method that can
+reliably complete the approved task.
+
+When native Terminal validation is necessary, prefer
+owner-executed commands where this avoids granting
+additional application automation permissions.
+
+Do not assume that authorization to perform an
+engineering task automatically includes permission
+to control external applications.
+
+Before requesting macOS application automation access:
+
+- Identify the application requiring control.
+- Explain the intended operation.
+- Explain why existing execution methods are insufficient.
+- Identify any broader or persistent access implications.
+- Offer a reasonable manual alternative where available.
+
+Do not repeatedly request a denied permission without
+new owner authorization or a material change in
+circumstances.
+
+Do not attempt to circumvent operating system security
+controls.
+
+Prefer existing authenticated integrations, native
+credential managers and narrowly scoped permissions.
+
+When reviewing owner-supplied Terminal output, avoid
+requesting or reproducing sensitive information.
+
+Never request passwords, authentication tokens,
+private keys or environment file contents in chat.
+
 ## 15. External services and protected operations
 
 Treat the following as sensitive systems:
@@ -517,6 +716,48 @@ Use the following status conventions:
 
 Do not represent incomplete work as fully validated.
 
+### Validation evidence and execution context
+
+Where relevant, identify the environment in which
+each validation was performed.
+
+Supported reporting categories include:
+
+- Codex local execution.
+- Owner-executed native Terminal.
+- Isolated browser fixture.
+- Authenticated local application.
+- Vercel Preview.
+- Vercel Production.
+
+For production build validation, record where available:
+
+- Branch and commit.
+- Relevant uncommitted working tree changes.
+- Build command.
+- Build framework and bundler.
+- Execution environment.
+- Validation result.
+- Build duration.
+- Relevant warnings or limitations.
+- Source of verification.
+
+Distinguish between directly executed validation and
+owner-supplied evidence reviewed by Codex.
+
+Do not represent a successful targeted build as a
+successful full application build.
+
+Do not represent a successful compilation as proof
+of complete runtime functionality.
+
+Do not represent successful deployment as proof of
+authenticated application behaviour.
+
+When different environments produce different results,
+report each result independently and explain the
+operational implications.
+
 ## 18. Engineering exercise identifiers
 
 Use the owner's VIBODE-CODEX naming convention where
@@ -544,3 +785,29 @@ production services and its source history.
 
 Work incrementally, validate thoroughly, communicate
 clearly and preserve owner control over releases.
+
+## Appendix A — Workflow version history
+
+### v1.1 — Build validation and execution safeguards
+
+Introduced through VIBODE-CODEX-03.
+
+- Established Turbopack as the default production bundler.
+- Formalized owner-executed native Terminal validation.
+- Introduced execution environment failure classifications.
+- Clarified alternative bundler compatibility handling.
+- Strengthened macOS automation permission safeguards.
+- Improved validation evidence and reporting requirements.
+
+### v1.0 — Initial engineering workflow
+
+Introduced through VIBODE-CODEX-02.
+
+- Established repository and Git safeguards.
+- Formalized the feature branch development lifecycle.
+- Established local validation requirements.
+- Defined Vibode design system expectations.
+- Introduced owner-controlled release approvals.
+- Established GitHub and Vercel deployment procedures.
+- Defined credential and infrastructure protections.
+- Established post-release Git cleanup procedures.
